@@ -4,7 +4,7 @@ Prototipo interactivo de plataforma 100% virtual de consignación automotriz des
 
 ## Características principales
 
-- **Consignación 100% Virtual:** sin local físico ni comisión para el propietario (`0%`), con **Valor Asegurado** por escrito y contrato de 60 días.
+- **Consignación 100% Virtual:** gestión online sin comisión para el propietario (`0%`), con **Valor Asegurado** por escrito y contrato de 60 días.
 - **Catálogo de 29 marcas y versiones reales de Chile:** incluye **13 marcas chinas** (Chery, MG, Haval, Changan, BYD, Omoda, Jaecoo, JAC, Jetour, GWM, Geely, Maxus, DFSK) y **16 marcas tradicionales y premium**, con filtros encadenados `Marca → Modelo → Versión`.
 - **Agente Tasador Híbrido (Mercado Chile + IA):** curva de depreciación calibrada por origen, comparables de mercado, ajuste por versión/año/kilometraje/mantenciones y soporte opcional de API Key de Gemini.
 - **Flujo sin registro previo:** el dueño cotiza gratis, recibe su tasación estimativa y **solo si la acepta** sube las fotos de su auto (con compresión automática y selección de portada).

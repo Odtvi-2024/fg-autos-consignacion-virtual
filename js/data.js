@@ -925,7 +925,7 @@ window.FG_FAQS = [
   },
   {
     q: '¿Puedo seguir usando mi auto mientras está en consignación?',
-    a: 'Sí, al 100%. Nuestra plataforma opera en modalidad completamente virtual: nunca tienes que dejar tu auto detenido en un local físico y lo sigues usando en tu día a día.'
+    a: 'Sí, al 100%. Nuestra plataforma opera en modalidad completamente virtual: nunca tienes que dejar tu auto detenido en una automotora y lo sigues usando en tu día a día.'
   },
   {
     q: '¿Quién responde por mi auto mientras lo sigo usando?',
