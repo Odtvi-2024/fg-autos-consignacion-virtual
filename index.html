@@ -1,0 +1,991 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FG Autos | Consignación Virtual de Automóviles — Prototipo Francisco González</title>
+  <meta name="description" content="Consignación virtual de automóviles sin comisión y con Valor Asegurado por escrito. Sigue usando tu auto mientras lo vendemos por ti." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+
+  <!-- Prototype Presentation Ribbon -->
+  <div class="proto-ribbon">
+    <div class="container proto-ribbon-inner">
+      <div class="proto-badge">
+        <span class="proto-dot"></span>
+        <span>Prototipo Interactivo de Plataforma — Cliente: <strong>Francisco González</strong> (Consignación Virtual)</span>
+      </div>
+      <div class="proto-quick-links">
+        <button class="proto-quick-btn" data-view-target="consignar">Probar Cotizador</button>
+        <button class="proto-quick-btn" data-view-target="portal">Ver Portal Dueño</button>
+        <button class="proto-quick-btn" data-view-target="admin">Ver Panel Francisco</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Top Info Bar -->
+  <div class="top-bar">
+    <div class="container top-bar-inner">
+      <div class="top-bar-group">
+        <span class="top-bar-item">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+          <span>Plataforma 100% Virtual • Sin local físico, todo coordinado online</span>
+        </span>
+        <span class="top-bar-item">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+          <span>Lunes a Sábado 09:30 a 18:30 hrs</span>
+        </span>
+      </div>
+      <div class="top-bar-group">
+        <span class="top-bar-item">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+          <a href="tel:+56984502190">+56 9 8450 2190</a>
+        </span>
+        <span class="top-bar-item">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+          <a href="mailto:contacto@fgautos.cl">contacto@fgautos.cl</a>
+        </span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Sticky Main Header -->
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="#inicio" class="brand-logo" data-view-target="inicio">
+        <div class="brand-mark">FG</div>
+        <div class="brand-text">
+          <span class="brand-name">FG AUTOS</span>
+          <span class="brand-sub">Consignación Virtual</span>
+        </div>
+      </a>
+
+      <nav class="main-nav" id="main-nav" aria-label="Navegación principal">
+        <button class="nav-link active" data-view-target="inicio">Consignación Virtual</button>
+        <button class="nav-link" data-view-target="consignar">Tasar y Consignar</button>
+        <button class="nav-link" data-view-target="catalogo">
+          Catálogo Virtual
+          <span class="nav-pill-count" id="nav-catalog-count">4</span>
+        </button>
+        <button class="nav-link" data-view-target="portal">Portal Propietario</button>
+        <button class="nav-link" data-view-target="admin">
+          Panel Francisco
+          <span class="nav-pill-count" id="nav-admin-count">6</span>
+        </button>
+      </nav>
+
+      <div class="header-actions">
+        <button class="btn btn-gold btn-sm" data-view-target="consignar">
+          Consignar mi Auto
+        </button>
+        <button class="mobile-menu-btn" id="mobile-menu-btn" aria-label="Abrir menú">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- =====================================================================
+         VIEW 1: LANDING CONSIGNACIÓN VIRTUAL (Referencia MAO Autos elevada)
+         ===================================================================== -->
+    <section id="view-inicio" class="app-view active">
+      <!-- Hero -->
+      <div class="hero">
+        <div class="hero-bg">
+          <img id="hero-img" src="" alt="Automóvil premium en consignación virtual FG Autos" />
+        </div>
+        <div class="container">
+          <div class="hero-content">
+            <div class="eyebrow-pill">Confianza en cada negocio • Francisco González</div>
+            <h1>Consignación virtual: <span>sigue usando tu auto</span> mientras lo vendemos</h1>
+            <div class="gold-rule"></div>
+            <p class="hero-lead">
+              Consigna tu vehículo <strong>sin dejarlo detenido en un showroom</strong>. Lo evaluamos, fotografiamos profesionalmente, publicamos y filtramos a todos los interesados — con <strong>0% comisión</strong> y <strong>Valor Asegurado por escrito</strong> desde el día 1.
+            </p>
+            <div class="hero-cta-row">
+              <button class="btn btn-gold btn-lg" data-view-target="consignar">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+                Cotizar y Consignar Online
+              </button>
+              <a id="hero-wa-btn" href="#" target="_blank" rel="noopener" class="btn btn-whatsapp btn-lg">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+                Consignar por WhatsApp
+              </a>
+              <button class="btn btn-outline-light btn-lg" data-view-target="catalogo">
+                Ver Catálogo Virtual
+              </button>
+            </div>
+            <div class="hero-metrics">
+              <div class="hero-metric">
+                <strong>0%</strong>
+                <span>Comisión para el dueño</span>
+              </div>
+              <div class="hero-metric">
+                <strong>Día 1</strong>
+                <span>Valor Asegurado por escrito</span>
+              </div>
+              <div class="hero-metric">
+                <strong>60 Días</strong>
+                <span>Contrato transparente</span>
+              </div>
+              <div class="hero-metric">
+                <strong>100%</strong>
+                <span>Compradores filtrados</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Breadcrumb -->
+      <div class="breadcrumb-strip">
+        <div class="container">
+          FG Autos &nbsp;›&nbsp; <strong>Consignación virtual (online): sigue usando tu auto mientras lo vendemos</strong>
+        </div>
+      </div>
+
+      <!-- Intro & Value Proposition -->
+      <section class="section">
+        <div class="container intro-grid">
+          <div class="intro-copy">
+            <div class="section-kicker">Consignación inteligente</div>
+            <h2 class="section-title">Vende tu auto al mejor precio sin quedarte a pie</h2>
+            <p>
+              <strong>En la consignación virtual de FG Autos consignas tu auto sin dejarlo en la automotora.</strong> Nosotros lo publicamos en nuestra plataforma, portales automotrices y redes sociales, atendemos y filtramos a cada interesado, y coordinamos contigo solo las visitas de compradores serios con hora agendada.
+            </p>
+            <p>
+              Cuentas con el mismo respaldo de nuestra consignación tradicional: <strong>sin comisión</strong>, con <strong>Valor Asegurado por escrito desde el primer día</strong>, seguimiento online en tiempo real y contrato estándar de 60 días.
+            </p>
+            <div style="display:flex; gap:12px; flex-wrap:wrap; margin-top:24px;">
+              <button class="btn btn-gold" data-view-target="consignar">Simular mi Valor Asegurado</button>
+              <button class="btn btn-outline-dark" data-view-target="portal">Ver Demo Portal Propietario</button>
+            </div>
+          </div>
+          <div class="trust-card">
+            <h3>Respaldo FG Autos en cada etapa</h3>
+            <ul class="trust-list">
+              <li>
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+                <span><strong>Cero desconocidos en tu casa:</strong> todas las visitas se coordinan en nuestro punto seguro con ejecutivo presente.</span>
+              </li>
+              <li>
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+                <span><strong>Financiamiento para tu comprador:</strong> ampliamos la demanda ofreciendo crédito automotriz y pago con tarjeta.</span>
+              </li>
+              <li>
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+                <span><strong>Transferencia segura:</strong> gestionamos documentación, verificación legal y transferencia íntegra de tu Valor Asegurado.</span>
+              </li>
+              <li>
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+                <span><strong>Transparencia online:</strong> sigue vistas, consultas filtradas y citas agendadas desde tu Portal Propietario.</span>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- Cómo Funciona (Dark Card with 6 Gold Steps) -->
+      <section class="section" style="padding-top: 10px;">
+        <div class="container">
+          <div class="dark-callout">
+            <div class="section-header" style="margin-bottom: 10px;">
+              <div class="section-kicker">Proceso paso a paso</div>
+              <h2 class="section-title">Cómo funciona la consignación virtual</h2>
+              <p class="section-subtitle">Un flujo probado, ágil y seguro diseñado para que sigas con tu rutina mientras nuestro equipo se encarga de todo.</p>
+            </div>
+            <div class="steps-grid">
+              <div class="step-card">
+                <div class="step-num">1</div>
+                <div class="step-body">
+                  <h3>Ingresas los datos de tu auto</h3>
+                  <p>Nos escribes por WhatsApp o completas el cotizador online con marca, modelo, año y kilometraje.</p>
+                </div>
+              </div>
+              <div class="step-card">
+                <div class="step-num">2</div>
+                <div class="step-body">
+                  <h3>Evaluación y sesión fotográfica</h3>
+                  <p>Coordinamos contigo a domicilio o en punto seguro para la verificación mecánica, revisión legal y fotos oficiales.</p>
+                </div>
+              </div>
+              <div class="step-card">
+                <div class="step-num">3</div>
+                <div class="step-body">
+                  <h3>Valor Asegurado por escrito</h3>
+                  <p>Recibes tu propuesta formal de Valor Asegurado y firmas tu contrato digital de consignación de 60 días.</p>
+                </div>
+              </div>
+              <div class="step-card">
+                <div class="step-num">4</div>
+                <div class="step-body">
+                  <h3>Sigues usando tu auto</h3>
+                  <p>Tu auto permanece contigo. Nosotros lo publicamos en la plataforma, portales líderes y redes, filtrando interesados.</p>
+                </div>
+              </div>
+              <div class="step-card">
+                <div class="step-num">5</div>
+                <div class="step-body">
+                  <h3>Visitas solo con compradores reales</h3>
+                  <p>Cuando calificamos a un comprador serio, coordinamos contigo día, hora y punto seguro con acompañamiento ejecutivo.</p>
+                </div>
+              </div>
+              <div class="step-card">
+                <div class="step-num">6</div>
+                <div class="step-body">
+                  <h3>Venta y pago íntegro asegurado</h3>
+                  <p>Se cierra el negocio: FG Autos gestiona la transferencia legal y recibes el 100% de tu Valor Asegurado.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Comparison Table: Virtual vs Automotora Tradicional -->
+      <section class="section section-alt">
+        <div class="container">
+          <div class="section-header">
+            <div class="section-kicker">Por qué elegir el modelo 100% virtual</div>
+            <h2 class="section-title">Consignación virtual vs. automotora tradicional</h2>
+            <p class="section-subtitle">Al operar de forma 100% virtual eliminamos costos fijos de locales y te devolvemos lo más valioso: seguir usando tu auto sin pagar comisión.</p>
+          </div>
+
+          <div class="table-wrap">
+            <table class="compare-table">
+              <thead>
+                <tr>
+                  <th>Aspecto</th>
+                  <th class="col-highlight">Consignación Virtual FG Autos</th>
+                  <th>Automotora Tradicional (Local físico)</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Dónde está tu auto</td>
+                  <td class="cell-virtual">Contigo: lo sigues usando todos los días <span class="tag-gold">100% Virtual</span></td>
+                  <td>Detenido semanas o meses en un estacionamiento</td>
+                </tr>
+                <tr>
+                  <td>Evaluación y fotos</td>
+                  <td class="cell-virtual">Coordinada a domicilio o punto seguro con hora agendada</td>
+                  <td>Debes trasladar y dejar el auto en una sucursal</td>
+                </tr>
+                <tr>
+                  <td>Visitas de compradores</td>
+                  <td class="cell-virtual">Solo compradores filtrados, en punto seguro y con ejecutivo</td>
+                  <td>Abierto a curiosos sin filtro previo</td>
+                </tr>
+                <tr>
+                  <td>Comisión para el dueño</td>
+                  <td class="cell-virtual"><strong>Sin comisión (0%)</strong></td>
+                  <td>Suele cobrar entre 5% y 10% o castigar el precio</td>
+                </tr>
+                <tr>
+                  <td>Lo que recibes al vender</td>
+                  <td class="cell-virtual">Tu Valor Asegurado por escrito, completo</td>
+                  <td>Monto variable sujeto a regateo de último minuto</td>
+                </tr>
+                <tr>
+                  <td>Seguimiento del proceso</td>
+                  <td class="cell-virtual">Portal Propietario online en tiempo real (contrato 60 días)</td>
+                  <td>Poca visibilidad de consultas o avance real</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- Para quién es & Cuánto cuesta -->
+      <section class="section">
+        <div class="container two-col-cards">
+          <div class="editorial-card">
+            <div class="section-kicker">Perfil y requisitos</div>
+            <h2>Para quién es este servicio</h2>
+            <ul class="check-bullets">
+              <li>
+                <span class="bullet-icon">✓</span>
+                <span>Para quien <strong>necesita su auto todos los días</strong> y no puede quedarse sin movilización mientras se concreta la venta.</span>
+              </li>
+              <li>
+                <span class="bullet-icon">✓</span>
+                <span>Para quien busca <strong>vender de forma segura</strong>, sin publicar su teléfono, sin negociar ni recibir desconocidos.</span>
+              </li>
+              <li>
+                <span class="bullet-icon">✓</span>
+                <span><strong>Requisitos del vehículo:</strong> automóviles desde el año <strong>2017 en adelante</strong> y hasta <strong>100.000 km</strong>, preferentemente con mantenciones al día en la marca.</span>
+              </li>
+              <li>
+                <span class="bullet-icon">!</span>
+                <span><strong>Importante sobre prendas:</strong> no recibimos autos con crédito o prenda vigente hasta que la prenda sea alzada.</span>
+              </li>
+            </ul>
+          </div>
+
+          <div class="pricing-dark-card">
+            <div>
+              <div class="section-kicker" style="color: var(--gold-light);">Transparencia total</div>
+              <h2>Cuánto cuesta consignar</h2>
+              <div class="zero-commission-badge">
+                <strong>$0</strong>
+                <span>Sin comisión ni cargos</span>
+              </div>
+              <p>Nada para el propietario durante los 60 días de consignación. Recibes tu <strong>Valor Asegurado firmado, completo</strong>, sin descuentos sorpresa.</p>
+              <div class="pricing-explain">
+                <strong>¿Cómo gana FG Autos si no cobra comisión?</strong><br />
+                Acordamos contigo un monto líquido garantizado por escrito. Sobre ese valor, FG Autos añade su margen comercial transparente en el precio final publicado al comprador.
+              </div>
+            </div>
+            <div>
+              <button class="btn btn-gold" style="width:100%;" data-view-target="consignar">
+                Calcular mi Valor Asegurado ahora
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Stock Preview Strip -->
+      <section class="section section-alt">
+        <div class="container">
+          <div style="display:flex; justify-content:space-between; align-items:flex-end; gap:16px; flex-wrap:wrap; margin-bottom:28px;">
+            <div>
+              <div class="section-kicker">Vitrina activa</div>
+              <h2 class="section-title" style="margin-bottom:6px;">Vehículos destacados en consignación virtual</h2>
+              <p class="section-subtitle">Todos verificados mecánicamente y disponibles para visita con hora agendada.</p>
+            </div>
+            <button class="btn btn-dark" data-view-target="catalogo">Ver todo el catálogo →</button>
+          </div>
+          <div class="catalog-grid" id="home-featured-grid"></div>
+        </div>
+      </section>
+
+      <!-- FAQ Section -->
+      <section class="section">
+        <div class="container" style="max-width: 920px;">
+          <div class="section-header">
+            <div class="section-kicker">Resolvemos tus dudas</div>
+            <h2 class="section-title">Preguntas frecuentes</h2>
+            <p class="section-subtitle">Todo lo que necesitas saber antes de agendar tu evaluación y consignar tu auto.</p>
+          </div>
+          <div class="faq-list" id="faq-list"></div>
+        </div>
+      </section>
+
+      <!-- Closing CTA -->
+      <section class="section" style="padding-top: 10px;">
+        <div class="container">
+          <div class="closing-cta">
+            <div class="eyebrow-pill" style="margin-bottom:14px;">Atención personalizada • Francisco González</div>
+            <h2><span>Confianza</span> en cada <span>negocio.</span></h2>
+            <p>Cotiza en menos de 2 minutos cuánto puedes recibir garantizado por tu auto y agenda tu evaluación sin compromiso.</p>
+            <div class="closing-cta-actions">
+              <button class="btn btn-gold btn-lg" data-view-target="consignar">Iniciar Consignación Virtual</button>
+              <a id="closing-wa-btn" href="#" target="_blank" rel="noopener" class="btn btn-whatsapp btn-lg">Consignar por WhatsApp</a>
+            </div>
+          </div>
+        </div>
+      </section>
+    </section>
+
+    <!-- =====================================================================
+         VIEW 2: COTIZADOR & SOLICITUD INTERACTIVA DE CONSIGNACIÓN VIRTUAL
+         ===================================================================== -->
+    <section id="view-consignar" class="app-view">
+      <div class="breadcrumb-strip">
+        <div class="container">
+          FG Autos &nbsp;›&nbsp; <strong>Tasar y Solicitar Consignación Virtual</strong>
+        </div>
+      </div>
+
+      <section class="section">
+        <div class="container">
+          <div class="section-header">
+            <div class="section-kicker">Agente Tasador Híbrido • Datos de Mercado + IA</div>
+            <h2 class="section-title">Tasa tu auto gratis y sube tus fotos solo si aceptas</h2>
+            <p class="section-subtitle">Sin crear cuenta ni registrarte primero. Ingresa tu marca y modelo (incluyendo marcas chinas), revisa tu Valor Asegurado estimado y decide si quieres subir las fotos para consignarlo.</p>
+          </div>
+
+          <div class="wizard-shell">
+            <div class="wizard-card">
+              <div class="wizard-stepper" id="wizard-stepper">
+                <div class="wizard-step-tab active" data-step="1">
+                  <span class="wizard-step-idx">1</span>
+                  <span>Datos del Auto</span>
+                </div>
+                <div class="wizard-step-tab" data-step="2">
+                  <span class="wizard-step-idx">2</span>
+                  <span>Agente Tasador</span>
+                </div>
+                <div class="wizard-step-tab" data-step="3">
+                  <span class="wizard-step-idx">3</span>
+                  <span>Subir Fotos</span>
+                </div>
+                <div class="wizard-step-tab" data-step="4">
+                  <span class="wizard-step-idx">4</span>
+                  <span>Contacto</span>
+                </div>
+              </div>
+
+              <form id="consign-form" novalidate>
+                <!-- Step 1: Vehicle Details (Dynamic Brand -> Model) -->
+                <div class="wizard-pane active" data-pane="1">
+                  <div class="form-grid">
+                    <div class="form-group">
+                      <label class="form-label" for="w-brand">Marca * (Chinas, Tradicionales y Premium)</label>
+                      <select id="w-brand" class="form-select" required></select>
+                    </div>
+                    <div class="form-group">
+                      <label class="form-label" for="w-model-select">Modelo *</label>
+                      <select id="w-model-select" class="form-select" required></select>
+                    </div>
+                    <div class="form-group full" id="w-model-custom-wrap" style="display:none;">
+                      <label class="form-label" for="w-model-custom">Escribe el modelo exacto *</label>
+                      <input id="w-model-custom" class="form-input" type="text" placeholder="Ej. Tiggo 4 Pro, Corolla Touring..." />
+                    </div>
+                    <div class="form-group">
+                      <label class="form-label" for="w-version-select">Versión / Equipamiento *</label>
+                      <select id="w-version-select" class="form-select" required></select>
+                    </div>
+                    <div class="form-group" id="w-version-custom-wrap" style="display:none;">
+                      <label class="form-label" for="w-version-custom">Escribe tu versión *</label>
+                      <input id="w-version-custom" class="form-input" type="text" placeholder="Ej. 1.5T Deluxe Full AT" />
+                    </div>
+                    <div class="form-group">
+                      <label class="form-label" for="w-category">Categoría</label>
+                      <select id="w-category" class="form-select">
+                        <option value="SUV">SUV</option>
+                        <option value="Sedán">Sedán</option>
+                        <option value="Hatchback">Hatchback</option>
+                        <option value="Híbrido">Híbrido / Eléctrico</option>
+                        <option value="Camioneta">Camioneta / Pick-Up</option>
+                      </select>
+                    </div>
+                    <div class="form-group">
+                      <label class="form-label" for="w-year">Año * (desde 2017)</label>
+                      <input id="w-year" class="form-input" type="number" min="2010" max="2026" placeholder="Ej. 2021" required />
+                    </div>
+                    <div class="form-group">
+                      <label class="form-label" for="w-km">Kilometraje * (hasta 100.000 km)</label>
+                      <input id="w-km" class="form-input" type="number" min="0" max="250000" step="500" placeholder="Ej. 35000" required />
+                    </div>
+                    <div class="form-group">
+                      <label class="form-label" for="w-transmission">Transmisión</label>
+                      <select id="w-transmission" class="form-select">
+                        <option value="Automática">Automática</option>
+                        <option value="Mecánica">Mecánica</option>
+                      </select>
+                    </div>
+                    <div class="form-group">
+                      <label class="form-label" for="w-maint">Mantenciones</label>
+                      <select id="w-maint" class="form-select">
+                        <option value="Todas en la marca">Todas en la marca</option>
+                        <option value="Taller especializado">Taller especializado</option>
+                        <option value="Parciales">Parciales</option>
+                      </select>
+                    </div>
+                    <div class="form-group full">
+                      <label class="form-label" for="w-lien">¿Tiene crédito automotriz o prenda vigente?</label>
+                      <select id="w-lien" class="form-select">
+                        <option value="no">No — Libre de prendas y multas</option>
+                        <option value="si">Sí — Tiene prenda / crédito vigente</option>
+                      </select>
+                    </div>
+                  </div>
+
+                  <div id="eligibility-feedback"></div>
+
+                  <div class="wizard-actions">
+                    <span style="font-size:0.82rem; color:var(--text-muted);">Sin registro • Tasación instantánea</span>
+                    <button type="button" class="btn btn-gold" id="btn-step1-next">Tasar con Agente IA + Mercado →</button>
+                  </div>
+                </div>
+
+                <!-- Step 2: Hybrid Agent Valuation Result (Accept or WhatsApp) -->
+                <div class="wizard-pane" data-pane="2">
+                  <div class="agent-panel">
+                    <div class="agent-header">
+                      <div class="agent-badge">
+                        <span class="agent-pulse"></span>
+                        <span id="agent-mode-label">Agente Tasador Híbrido • Datos de Mercado Chile + IA</span>
+                      </div>
+                      <span id="agent-demand-pill" style="font-size:0.78rem; color:var(--gold-light); font-weight:700;">Analizando...</span>
+                    </div>
+
+                    <div class="agent-steps-log" id="agent-steps-log">
+                      <div class="agent-log-item">⏳ Consultando comparables de mercado en Chile...</div>
+                    </div>
+
+                    <div id="agent-result-body" style="display:none;">
+                      <div class="agent-numbers-grid">
+                        <div class="agent-num-box">
+                          <span>Precio Mercado Referencial</span>
+                          <strong id="agent-market-price">$0</strong>
+                          <small>Promedio avisos comparables</small>
+                        </div>
+                        <div class="agent-num-box highlight">
+                          <span>Tu Valor Asegurado Estimado</span>
+                          <strong id="calc-guaranteed-display">$0</strong>
+                          <small id="calc-range-display">Líquido para ti • 0% comisión</small>
+                        </div>
+                        <div class="agent-num-box">
+                          <span>Margen Plataforma (<span id="agent-margin-pct">0%</span>)</span>
+                          <strong id="agent-margin-clp">$0</strong>
+                          <small>Escala justa según valor del auto</small>
+                        </div>
+                      </div>
+
+                      <div>
+                        <span style="font-family:var(--font-display); font-size:0.74rem; text-transform:uppercase; letter-spacing:0.06em; color:var(--gold-light); font-weight:700;">Referencias comparables analizadas (Chile)</span>
+                        <div class="comparables-list" id="agent-comparables"></div>
+                      </div>
+
+                      <div class="agent-insight-box" id="agent-insight-text"></div>
+                    </div>
+                  </div>
+
+                  <div class="alert-box alert-success" style="margin-top:0;">
+                    <span>✓</span>
+                    <div><strong>Sin compromiso:</strong> si aceptas este valor estimativo, en el siguiente paso subes las fotos de tu auto para que Francisco valide la ficha y te confirme el Valor Asegurado por escrito.</div>
+                  </div>
+
+                  <div class="wizard-actions" style="flex-wrap:wrap;">
+                    <button type="button" class="btn btn-outline-dark" id="btn-step2-prev">← Cambiar datos</button>
+                    <div style="display:flex; gap:10px; flex-wrap:wrap;">
+                      <a id="step2-wa-btn" href="#" target="_blank" rel="noopener" class="btn btn-whatsapp">Consultar por WhatsApp</a>
+                      <button type="button" class="btn btn-gold" id="btn-step2-next">Acepto el valor → Subir fotos</button>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Step 3: Photo Upload (Only after accepting valuation) -->
+                <div class="wizard-pane" data-pane="3">
+                  <div style="margin-bottom:14px;">
+                    <h3 style="font-family:var(--font-display); font-size:1.12rem; margin-bottom:4px;">Sube las fotos de tu vehículo</h3>
+                    <p style="font-size:0.88rem; color:var(--text-muted);">No necesitas cuenta. Selecciona fotos desde tu celular o computador (hasta 8 fotos). La primera o la marcada como <strong>Portada</strong> aparecerá en el catálogo cuando Francisco la apruebe.</p>
+                  </div>
+
+                  <div class="photo-guide-grid" id="photo-guide-grid">
+                    <div class="photo-guide-chip" data-guide="0"><span>🚘</span>1. Frente 3/4</div>
+                    <div class="photo-guide-chip" data-guide="1"><span>↔️</span>2. Costado</div>
+                    <div class="photo-guide-chip" data-guide="2"><span>🔙</span>3. Trasera</div>
+                    <div class="photo-guide-chip" data-guide="3"><span>💺</span>4. Interior</div>
+                    <div class="photo-guide-chip" data-guide="4"><span>⏱️</span>5. Tablero / Km</div>
+                  </div>
+
+                  <div class="upload-dropzone" id="photo-dropzone">
+                    <input type="file" id="photo-file-input" accept="image/*" multiple hidden />
+                    <div class="upload-dropzone-icon">
+                      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                    </div>
+                    <h4>Arrastra tus fotos aquí o toca para seleccionar</h4>
+                    <p>JPG, PNG o WEBP • Compresión inteligente automática para celular</p>
+                    <div style="display:flex; justify-content:center; gap:10px; flex-wrap:wrap;">
+                      <button type="button" class="btn btn-gold btn-sm" id="btn-pick-photos">Elegir fotos del dispositivo</button>
+                      <button type="button" class="btn btn-outline-dark btn-sm" id="btn-load-demo-photos">Cargar 3 fotos de ejemplo (Demo)</button>
+                    </div>
+                  </div>
+
+                  <div id="photo-agent-check"></div>
+                  <div class="photo-preview-grid" id="photo-preview-grid"></div>
+
+                  <div class="wizard-actions">
+                    <button type="button" class="btn btn-outline-dark" id="btn-step3-prev">← Volver a tasación</button>
+                    <button type="button" class="btn btn-gold" id="btn-step3-next">Continuar a Datos de Contacto →</button>
+                  </div>
+                </div>
+
+                <!-- Step 4: Owner Contact & Coordination -->
+                <div class="wizard-pane" data-pane="4">
+                  <div class="form-group" style="margin-bottom:20px;">
+                    <label class="form-label">¿Cómo prefieres coordinar la verificación presencial?</label>
+                    <div class="radio-cards" id="modality-cards">
+                      <label class="radio-card selected">
+                        <input type="radio" name="modality" value="Consignación Virtual (A domicilio)" checked />
+                        <strong>Evaluación a domicilio</strong>
+                        <span>Nuestro evaluador va a tu domicilio o lugar de trabajo con hora agendada. Sigues usando tu auto.</span>
+                      </label>
+                      <label class="radio-card">
+                        <input type="radio" name="modality" value="Consignación Virtual (Punto seguro)" />
+                        <strong>Evaluación en punto seguro convenido</strong>
+                        <span>Coordinamos un punto seguro cercano a tu comuna. Sigues usando tu auto.</span>
+                      </label>
+                    </div>
+                  </div>
+
+                  <div class="form-grid">
+                    <div class="form-group">
+                      <label class="form-label" for="w-owner-name">Nombre completo *</label>
+                      <input id="w-owner-name" class="form-input" type="text" placeholder="Ej. Catalina Morales" required />
+                    </div>
+                    <div class="form-group">
+                      <label class="form-label" for="w-owner-phone">Teléfono / WhatsApp *</label>
+                      <input id="w-owner-phone" class="form-input" type="tel" placeholder="+56 9 1234 5678" required />
+                    </div>
+                    <div class="form-group">
+                      <label class="form-label" for="w-owner-email">Correo electrónico *</label>
+                      <input id="w-owner-email" class="form-input" type="email" placeholder="nombre@correo.cl" required />
+                    </div>
+                    <div class="form-group">
+                      <label class="form-label" for="w-owner-commune">Comuna</label>
+                      <input id="w-owner-commune" class="form-input" type="text" placeholder="Ej. Providencia, Ñuñoa, Maipú" />
+                    </div>
+                    <div class="form-group">
+                      <label class="form-label" for="w-eval-date">Fecha preferida de validación</label>
+                      <input id="w-eval-date" class="form-input" type="date" value="2026-12-26" />
+                    </div>
+                    <div class="form-group">
+                      <label class="form-label" for="w-eval-time">Horario preferido</label>
+                      <select id="w-eval-time" class="form-select">
+                        <option value="10:00 hrs">Mañana — 10:00 hrs</option>
+                        <option value="12:00 hrs">Mediodía — 12:00 hrs</option>
+                        <option value="15:30 hrs">Tarde — 15:30 hrs</option>
+                        <option value="17:30 hrs">Tarde — 17:30 hrs</option>
+                      </select>
+                    </div>
+                    <div class="form-group full">
+                      <label class="form-label" for="w-notes">Comentarios adicionales (opcional)</label>
+                      <textarea id="w-notes" class="form-textarea" rows="2" placeholder="Ej. Único dueño, 2 copias de llaves, neumáticos nuevos..."></textarea>
+                    </div>
+                  </div>
+
+                  <div class="wizard-actions">
+                    <button type="button" class="btn btn-outline-dark" id="btn-step4-prev">← Volver a fotos</button>
+                    <button type="submit" class="btn btn-gold btn-lg">Enviar Ficha y Fotos a FG Autos</button>
+                  </div>
+                </div>
+
+                <!-- Step 5: Confirmation -->
+                <div class="wizard-pane" data-pane="5">
+                  <div class="confirmation-box">
+                    <div class="confirmation-icon">
+                      <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+                    </div>
+                    <h2 style="font-family:var(--font-display); font-size:1.5rem; margin-bottom:8px;">¡Ficha y fotos enviadas con éxito!</h2>
+                    <p style="color:var(--text-body); max-width:520px; margin:0 auto;">
+                      El equipo de <strong>Francisco González (FG Autos)</strong> ya tiene tu tasación del Agente IA y tus fotos listas para revisar y publicar. Guarda tu código de seguimiento:
+                    </p>
+                    <div class="tracking-code-pill" id="created-tracking-code">FG-2026-099</div>
+                    <div style="display:flex; justify-content:center; gap:12px; flex-wrap:wrap; margin-top:10px;">
+                      <button type="button" class="btn btn-gold" id="btn-open-created-portal">Ver en Portal Propietario</button>
+                      <button type="button" class="btn btn-dark" data-view-target="admin">Ver en Panel Francisco</button>
+                      <a id="created-wa-link" href="#" target="_blank" rel="noopener" class="btn btn-whatsapp">Enviar resumen por WhatsApp</a>
+                    </div>
+                    <div style="margin-top:20px;">
+                      <button type="button" class="btn btn-outline-dark btn-sm" id="btn-reset-wizard">Tasar otro vehículo</button>
+                    </div>
+                  </div>
+                </div>
+              </form>
+            </div>
+
+            <!-- Live Summary Sidebar -->
+            <aside class="wizard-sidebar">
+              <h3>Resumen en vivo</h3>
+              <div class="summary-row"><span>Vehículo</span><strong id="sum-vehicle">Sin seleccionar</strong></div>
+              <div class="summary-row"><span>Año / Km</span><strong id="sum-yearkm">—</strong></div>
+              <div class="summary-row"><span>Fotos cargadas</span><strong id="sum-photos">0 fotos</strong></div>
+              <div class="summary-row"><span>Modalidad</span><strong id="sum-modality">A domicilio</strong></div>
+              <div class="summary-row"><span>Comisión dueño</span><strong style="color:var(--gold-light);">$0 (Sin comisión)</strong></div>
+              <div class="summary-row" style="border-bottom:none;"><span>Valor Asegurado est.</span><strong id="sum-price" style="color:var(--gold-light); font-size:1.05rem;">—</strong></div>
+              <div style="margin-top:18px; padding-top:16px; border-top:1px solid rgba(255,255,255,0.1); font-size:0.8rem; color:#aeb6c4;">
+                * El cliente solo sube fotos si acepta el valor estimado del Agente. Al confirmar, las fotos reales aparecen en el <strong>Portal Propietario</strong>, el <strong>Panel de Francisco</strong> y el <strong>Catálogo Virtual</strong> al publicarlo.
+              </div>
+            </aside>
+          </div>
+        </div>
+      </section>
+    </section>
+
+    <!-- =====================================================================
+         VIEW 3: CATÁLOGO VIRTUAL DE VEHÍCULOS
+         ===================================================================== -->
+    <section id="view-catalogo" class="app-view">
+      <div class="breadcrumb-strip">
+        <div class="container">
+          FG Autos &nbsp;›&nbsp; <strong>Catálogo de Vehículos en Consignación Virtual</strong>
+        </div>
+      </div>
+
+      <section class="section">
+        <div class="container">
+          <div class="section-header">
+            <div class="section-kicker">Stock verificado en Santiago</div>
+            <h2 class="section-title">Vehículos disponibles con hora agendada</h2>
+            <p class="section-subtitle">Cada automóvil cuenta con revisión mecánica, verificación de historial legal y opción de crédito automotriz.</p>
+          </div>
+
+          <div class="catalog-toolbar">
+            <select id="cat-brand" class="form-select">
+              <option value="all">Todas las marcas</option>
+            </select>
+            <select id="cat-model" class="form-select">
+              <option value="all">Todos los modelos</option>
+            </select>
+            <select id="cat-version" class="form-select">
+              <option value="all">Todas las versiones</option>
+            </select>
+            <select id="cat-category" class="form-select">
+              <option value="all">Todas las categorías</option>
+              <option value="SUV">SUV</option>
+              <option value="Sedán">Sedán</option>
+              <option value="Hatchback">Hatchback</option>
+              <option value="Híbrido">Híbrido / Eléctrico</option>
+              <option value="Camioneta">Camioneta</option>
+            </select>
+            <select id="cat-modality" class="form-select">
+              <option value="all">Todas las transmisiones</option>
+              <option value="Automática">Automática</option>
+              <option value="Mecánica">Mecánica</option>
+            </select>
+            <div style="display:flex; gap:8px;">
+              <select id="cat-sort" class="form-select" style="flex:1;">
+                <option value="recent">Más recientes</option>
+                <option value="price-asc">Menor precio</option>
+                <option value="price-desc">Mayor precio</option>
+                <option value="km-asc">Menor kilometraje</option>
+              </select>
+              <button class="btn btn-outline-dark btn-sm" id="cat-clear">Limpiar</button>
+            </div>
+          </div>
+          <div style="margin-bottom:20px;">
+            <input id="cat-search" class="form-input" type="search" placeholder="Búsqueda libre por marca, modelo, versión o año (ej. Haval, Chery, BYD, Mazda, 2023)..." />
+          </div>
+
+          <div class="catalog-grid" id="catalog-grid"></div>
+        </div>
+      </section>
+    </section>
+
+    <!-- =====================================================================
+         VIEW 4: PORTAL DEL PROPIETARIO (Seguimiento en vivo)
+         ===================================================================== -->
+    <section id="view-portal" class="app-view">
+      <div class="breadcrumb-strip">
+        <div class="container">
+          FG Autos &nbsp;›&nbsp; <strong>Portal del Propietario — Seguimiento de Consignación</strong>
+        </div>
+      </div>
+
+      <section class="section">
+        <div class="container">
+          <div class="portal-search-bar">
+            <div class="section-kicker" style="color:var(--gold-light);">Transparencia en tiempo real</div>
+            <h2 style="font-family:var(--font-display); font-size:1.6rem; margin-bottom:6px;">Consulta el estado de tu consignación virtual</h2>
+            <p style="color:#b7bfcd; font-size:0.94rem;">Ingresa tu código de consignación para ver el avance de tu venta, tu Valor Asegurado firmado y las visitas agendadas.</p>
+            <div class="portal-search-row">
+              <input id="portal-code-input" class="form-input" type="text" placeholder="Ej. FG-2026-041" value="FG-2026-041" />
+              <button class="btn btn-gold" id="portal-search-btn">Consultar Ficha</button>
+            </div>
+            <div class="demo-code-chips" id="portal-demo-chips"></div>
+          </div>
+
+          <div id="portal-result"></div>
+        </div>
+      </section>
+    </section>
+
+    <!-- =====================================================================
+         VIEW 5: PANEL DE GESTIÓN — FRANCISCO GONZÁLEZ (Admin Demo)
+         ===================================================================== -->
+    <section id="view-admin" class="app-view">
+      <div class="breadcrumb-strip">
+        <div class="container">
+          FG Autos &nbsp;›&nbsp; <strong>Panel de Gestión Comercial — Francisco González</strong>
+        </div>
+      </div>
+
+      <section class="section">
+        <div class="container">
+          <div class="admin-header-banner">
+            <div>
+              <div class="eyebrow-pill" style="margin-bottom:10px;">Vista Ejecutiva del Propietario de la Plataforma</div>
+              <h2 style="font-family:var(--font-display); font-size:1.75rem; margin-bottom:4px;">Panel de Gestión — Francisco González</h2>
+              <p style="color:#c2c8d3; font-size:0.92rem;">Administra solicitudes entrantes, aprueba Valores Asegurados, publica autos en el catálogo virtual y coordina visitas.</p>
+            </div>
+            <div style="display:flex; gap:10px; flex-wrap:wrap;">
+              <button class="btn btn-gold btn-sm" data-view-target="consignar">+ Nueva Consignación</button>
+              <button class="btn btn-outline-light btn-sm" id="btn-reset-demo">Restaurar datos demo</button>
+            </div>
+          </div>
+
+          <div class="admin-kpi-grid" id="admin-kpis"></div>
+
+          <!-- Margin & Valuation Agent Configuration Card -->
+          <div class="panel-card" style="margin-bottom:24px; border-color:var(--border-warm);">
+            <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:12px; flex-wrap:wrap;">
+              <div>
+                <div class="section-kicker" style="margin-bottom:4px;">Motor Híbrido (Datos de Mercado + Agente IA)</div>
+                <h3 style="margin-bottom:4px;">Configuración de Márgenes por Tramo y Agente Tasador</h3>
+                <p style="font-size:0.84rem; color:var(--text-muted);">Ajusta el margen según el valor del vehículo. El Agente Tasador aplica estos porcentajes al instante en el cotizador.</p>
+              </div>
+              <button class="btn btn-gold btn-sm" id="btn-save-margins">Guardar configuración</button>
+            </div>
+            <div class="margin-config-grid">
+              <div class="margin-tier-card">
+                <label for="m-tier1">Hasta $10.000.000 (%)</label>
+                <input id="m-tier1" type="number" step="0.5" min="3" max="20" class="form-input" style="padding:8px 10px;" value="10" />
+                <small style="font-size:0.73rem; color:var(--text-muted); display:block; margin-top:4px;">Mínimo sugerido: $850.000</small>
+              </div>
+              <div class="margin-tier-card">
+                <label for="m-tier2">$10M – $20M (%)</label>
+                <input id="m-tier2" type="number" step="0.5" min="3" max="20" class="form-input" style="padding:8px 10px;" value="8" />
+                <small style="font-size:0.73rem; color:var(--text-muted); display:block; margin-top:4px;">Segmento masivo / Chinas</small>
+              </div>
+              <div class="margin-tier-card">
+                <label for="m-tier3">$20M – $35M (%)</label>
+                <input id="m-tier3" type="number" step="0.5" min="3" max="20" class="form-input" style="padding:8px 10px;" value="6.5" />
+                <small style="font-size:0.73rem; color:var(--text-muted); display:block; margin-top:4px;">SUV medianas / Ejecutivos</small>
+              </div>
+              <div class="margin-tier-card">
+                <label for="m-tier4">Sobre $35.000.000 (%)</label>
+                <input id="m-tier4" type="number" step="0.5" min="3" max="20" class="form-input" style="padding:8px 10px;" value="5.5" />
+                <small style="font-size:0.73rem; color:var(--text-muted); display:block; margin-top:4px;">Alta gama / Premium</small>
+              </div>
+            </div>
+            <div style="margin-top:14px; padding-top:14px; border-top:1px solid var(--border-light); display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
+              <label for="m-gemini-key" style="font-family:var(--font-display); font-size:0.78rem; font-weight:700; white-space:nowrap;">API Key Gemini (opcional para análisis IA en vivo):</label>
+              <input id="m-gemini-key" type="password" class="form-input" style="max-width:340px; padding:8px 12px; font-size:0.84rem;" placeholder="Opcional — sin clave usa el Agente Híbrido local" />
+              <span id="agent-api-status" style="font-size:0.78rem; color:#15803d; font-weight:600;">● Modo Híbrido Local activo (sin costo)</span>
+            </div>
+          </div>
+
+          <div class="panel-card" style="margin-bottom:24px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; margin-bottom:16px;">
+              <div>
+                <h3 style="margin-bottom:2px;">Cartera de Consignaciones Virtuales y Solicitudes</h3>
+                <p style="font-size:0.84rem; color:var(--text-muted);">Cambia el estado a <strong>"Publicado"</strong> para que un vehículo aparezca al instante en el Catálogo Virtual.</p>
+              </div>
+            </div>
+            <div class="admin-table-wrap">
+              <table class="admin-table">
+                <thead>
+                  <tr>
+                    <th>Código</th>
+                    <th>Vehículo</th>
+                    <th>Propietario</th>
+                    <th>Fotos</th>
+                    <th>Valor Asegurado</th>
+                    <th>Estado</th>
+                    <th>Acciones</th>
+                  </tr>
+                </thead>
+                <tbody id="admin-consignments-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="panel-card">
+            <h3 style="margin-bottom:4px;">Visitas y Pruebas de Manejo Agendadas</h3>
+            <p style="font-size:0.84rem; color:var(--text-muted); margin-bottom:16px;">Solicitudes de compradores interesados desde el Catálogo Virtual para coordinar cita en punto seguro.</p>
+            <div class="admin-table-wrap">
+              <table class="admin-table">
+                <thead>
+                  <tr>
+                    <th>ID Visita</th>
+                    <th>Vehículo</th>
+                    <th>Comprador</th>
+                    <th>Fecha / Hora</th>
+                    <th>Pago</th>
+                    <th>Estado</th>
+                  </tr>
+                </thead>
+                <tbody id="admin-appointments-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+    </section>
+  </main>
+
+  <!-- Vehicle Detail + Financing + Schedule Visit Modal -->
+  <div class="modal-overlay" id="vehicle-modal" aria-hidden="true">
+    <div class="modal-dialog" role="dialog" aria-modal="true">
+      <button class="modal-close" id="modal-close-btn" aria-label="Cerrar">&times;</button>
+      <div id="vehicle-modal-content"></div>
+    </div>
+  </div>
+
+  <!-- Floating Action Pills (MAO Autos inspired) -->
+  <div class="floating-pills">
+    <button class="fab-pill" data-view-target="consignar">
+      <span class="fab-icon gold">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+      </span>
+      <span class="fab-text">
+        <strong>Consigna tu auto</strong>
+        <span>0% comisión • Sigue usándolo</span>
+      </span>
+    </button>
+    <a id="fab-wa-btn" href="#" target="_blank" rel="noopener" class="fab-pill">
+      <span class="fab-icon wa">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+      </span>
+      <span class="fab-text">
+        <strong>Escríbenos por WhatsApp</strong>
+        <span>Respuesta inmediata</span>
+      </span>
+    </a>
+  </div>
+
+  <!-- Toast Container -->
+  <div class="toast-container" id="toast-container"></div>
+
+  <!-- Footer -->
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <div class="brand-logo" style="margin-bottom:14px;">
+            <div class="brand-mark">FG</div>
+            <div class="brand-text">
+              <span class="brand-name">FG AUTOS</span>
+              <span class="brand-sub">Francisco González • Gestión Automotriz</span>
+            </div>
+          </div>
+          <p style="font-size:0.9rem; line-height:1.65; max-width:360px;">
+            Plataforma especializada en consignación virtual de automóviles seminuevos. Vendemos tu auto con transparencia, 0% comisión y Valor Asegurado por escrito mientras tú sigues usándolo.
+          </p>
+        </div>
+
+        <div>
+          <div class="footer-title">Horario y Contacto</div>
+          <ul class="footer-links">
+            <li>Modalidad: 100% Consignación Virtual</li>
+            <li>Lunes a Sábado: 09:30 a 18:30 hrs</li>
+            <li>Domingo: Atención con hora agendada</li>
+            <li>Tel / WhatsApp: +56 9 8450 2190</li>
+            <li>Email: contacto@fgautos.cl</li>
+          </ul>
+        </div>
+
+        <div>
+          <div class="footer-title">Accesos de la Plataforma</div>
+          <ul class="footer-links">
+            <li><button data-view-target="inicio">Consignación virtual (cómo funciona)</button></li>
+            <li><button data-view-target="consignar">Cotizar y consignar mi auto</button></li>
+            <li><button data-view-target="catalogo">Catálogo de vehículos verificados</button></li>
+            <li><button data-view-target="portal">Portal de seguimiento propietario</button></li>
+            <li><button data-view-target="admin">Panel administrativo (Francisco González)</button></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <span>© 2026 FG Autos — Prototipo diseñado para Francisco González.</span>
+        <span>Todos los datos y montos exhibidos en modo demostración son configurables.</span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="js/data.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
