@@ -4,10 +4,10 @@
 
 window.FG_CONFIG = {
   brandName: 'FG AUTOS',
-  clientName: 'Francisco González',
+  clientName: 'Francisco Javier González Catalán',
   tagline: 'Consignación Virtual de Automóviles',
-  phoneDisplay: '+56 9 8450 2190',
-  whatsappNumber: '56984502190',
+  phoneDisplay: '+56 9 9001 9572',
+  whatsappNumber: '56990019572',
   email: 'contacto@fgautos.cl',
   coverage: 'Plataforma 100% Virtual • Atención personalizada con hora agendada',
   hours: 'Lunes a Sábado 09:30 a 18:30 hrs • Domingo con cita previa',
