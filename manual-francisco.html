@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Manual de Uso y Operación — FG Autos (Francisco Javier González Catalán)</title>
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-dark: #090a0d;
+      --gold: #c9a227;
+      --gold-light: #e5c352;
+      --gold-soft: #fbf7ea;
+      --border-warm: #e6dfc8;
+      --text-dark: #181a1e;
+      --text-body: #3d434d;
+      --text-muted: #6c737f;
+      --font-display: 'Montserrat', 'Segoe UI', sans-serif;
+      --font-body: 'Plus Jakarta Sans', 'Segoe UI', sans-serif;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: var(--font-body);
+      color: var(--text-dark);
+      background: #f2f1ec;
+      line-height: 1.65;
+      padding: 24px 16px 60px;
+    }
+
+    .toolbar {
+      max-width: 900px;
+      margin: 0 auto 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 18px;
+      border-radius: 8px;
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: 0.84rem;
+      text-decoration: none;
+      cursor: pointer;
+      border: none;
+    }
+
+    .btn-gold { background: linear-gradient(135deg, #d7b137, #c9a227); color: #090a0d; }
+    .btn-dark { background: #090a0d; color: #fff; }
+
+    .doc {
+      max-width: 900px;
+      margin: 0 auto;
+      background: #ffffff;
+      border-radius: 18px;
+      overflow: hidden;
+      box-shadow: 0 18px 50px rgba(0,0,0,0.1);
+      border: 1px solid var(--border-warm);
+    }
+
+    .cover {
+      background: radial-gradient(circle at top right, rgba(201,162,39,0.25), transparent 55%), var(--bg-dark);
+      color: #ffffff;
+      padding: 46px 44px;
+      border-bottom: 4px solid var(--gold);
+    }
+
+    .brand-row {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 24px;
+    }
+
+    .brand-mark {
+      width: 48px;
+      height: 48px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #c9a227, #f0d268, #9b7714);
+      color: #090a0d;
+      display: grid;
+      place-items: center;
+      font-family: var(--font-display);
+      font-weight: 800;
+      font-size: 1.15rem;
+    }
+
+    .eyebrow {
+      font-family: var(--font-display);
+      font-size: 0.74rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--gold-light);
+    }
+
+    .cover h1 {
+      font-family: var(--font-display);
+      font-size: 2rem;
+      line-height: 1.2;
+      margin: 10px 0 14px;
+    }
+
+    .cover p {
+      color: #cfd5e0;
+      max-width: 660px;
+      font-size: 0.98rem;
+    }
+
+    .meta-strip {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+      margin-top: 26px;
+      padding-top: 20px;
+      border-top: 1px solid rgba(255,255,255,0.14);
+      font-size: 0.84rem;
+    }
+
+    .meta-strip span { color: #a7b0bf; display: block; font-size: 0.74rem; text-transform: uppercase; }
+    .meta-strip strong { color: #ffffff; font-family: var(--font-display); }
+
+    .content { padding: 40px 44px; }
+
+    h2 {
+      font-family: var(--font-display);
+      font-size: 1.32rem;
+      color: var(--text-dark);
+      margin: 34px 0 12px;
+      padding-bottom: 8px;
+      border-bottom: 2px solid var(--border-warm);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    h2:first-child { margin-top: 0; }
+
+    .sec-num {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: var(--gold);
+      color: #090a0d;
+      font-size: 0.85rem;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    h3 {
+      font-family: var(--font-display);
+      font-size: 0.98rem;
+      margin: 18px 0 6px;
+      color: var(--text-dark);
+    }
+
+    p { color: var(--text-body); margin-bottom: 10px; font-size: 0.94rem; }
+
+    .card-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      margin: 14px 0;
+    }
+
+    .mini-card {
+      background: #faf9f5;
+      border: 1px solid var(--border-warm);
+      border-radius: 12px;
+      padding: 16px 18px;
+    }
+
+    .mini-card strong {
+      display: block;
+      font-family: var(--font-display);
+      font-size: 0.9rem;
+      margin-bottom: 4px;
+      color: var(--text-dark);
+    }
+
+    .mini-card p { margin: 0; font-size: 0.86rem; }
+
+    .steps-list {
+      list-style: none;
+      display: grid;
+      gap: 12px;
+      margin: 14px 0;
+    }
+
+    .steps-list li {
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+      background: #faf9f5;
+      border-left: 3.5px solid var(--gold);
+      border-radius: 0 10px 10px 0;
+      padding: 13px 16px;
+      font-size: 0.9rem;
+      color: var(--text-body);
+    }
+
+    .steps-list li b { color: var(--text-dark); }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 14px 0;
+      font-size: 0.88rem;
+    }
+
+    th {
+      background: #090a0d;
+      color: var(--gold-light);
+      text-align: left;
+      padding: 11px 14px;
+      font-family: var(--font-display);
+      font-size: 0.8rem;
+    }
+
+    td {
+      padding: 11px 14px;
+      border-bottom: 1px solid var(--border-warm);
+      color: var(--text-body);
+    }
+
+    .callout {
+      background: var(--gold-soft);
+      border: 1px solid #e7d494;
+      border-left: 4px solid var(--gold);
+      border-radius: 10px;
+      padding: 16px 18px;
+      margin: 16px 0;
+      font-size: 0.9rem;
+    }
+
+    .callout strong { color: var(--text-dark); }
+
+    .script-box {
+      background: #0e1014;
+      color: #e6eaf2;
+      border-radius: 12px;
+      padding: 18px 20px;
+      margin: 12px 0;
+      border: 1px solid rgba(201,162,39,0.35);
+      font-size: 0.88rem;
+    }
+
+    .script-box .script-title {
+      font-family: var(--font-display);
+      color: var(--gold-light);
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      margin-bottom: 8px;
+      font-weight: 700;
+    }
+
+    .checklist {
+      list-style: none;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px 16px;
+      margin: 12px 0;
+      font-size: 0.88rem;
+    }
+
+    .checklist li::before {
+      content: '✓ ';
+      color: #15803d;
+      font-weight: 800;
+    }
+
+    .doc-footer {
+      background: #090a0d;
+      color: #a6aebc;
+      padding: 20px 44px;
+      font-size: 0.8rem;
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    @media (max-width: 720px) {
+      .cover, .content, .doc-footer { padding: 26px 20px; }
+      .meta-strip, .card-grid, .checklist { grid-template-columns: 1fr; }
+    }
+
+    @media print {
+      body { background: #fff; padding: 0; }
+      .toolbar { display: none; }
+      .doc { box-shadow: none; border: none; border-radius: 0; }
+      .cover, th, .script-box, .doc-footer { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      h2 { page-break-after: avoid; }
+      .mini-card, .callout, .script-box { page-break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="toolbar">
+    <a href="index.html" class="btn btn-dark">← Volver a la Plataforma FG Autos</a>
+    <button class="btn btn-gold" onclick="window.print()">🖨️ Imprimir o Guardar como PDF</button>
+  </div>
+
+  <article class="doc">
+    <header class="cover">
+      <div class="brand-row">
+        <div class="brand-mark">FG</div>
+        <div>
+          <div class="eyebrow">Manual de Uso y Operación Comercial</div>
+          <div style="font-family:var(--font-display); font-weight:800; font-size:1.05rem;">FG AUTOS — Consignación Virtual</div>
+        </div>
+      </div>
+      <h1>Guía práctica para operar tu plataforma de consignación virtual</h1>
+      <p>Todo lo que necesitas para captar propietarios, tasar vehículos con el Agente Híbrido, coordinar visitas seguras y cerrar ventas con 0% comisión para el dueño.</p>
+
+      <div class="meta-strip">
+        <div>
+          <span>Titular de la plataforma</span>
+          <strong>Francisco Javier González Catalán</strong>
+        </div>
+        <div>
+          <span>WhatsApp comercial conectado</span>
+          <strong>+56 9 9001 9572</strong>
+        </div>
+        <div>
+          <span>Enlace web en vivo</span>
+          <strong>odtvi-2024.github.io/fg-autos-consignacion-virtual</strong>
+        </div>
+      </div>
+    </header>
+
+    <div class="content">
+      <h2><span class="sec-num">1</span> Acceso rápido desde tu celular y computador</h2>
+      <p>Tu plataforma funciona directamente desde cualquier navegador web sin instalaciones complejas:</p>
+      <div class="card-grid">
+        <div class="mini-card">
+          <strong>En tu computador (Windows)</strong>
+          <p>Haz doble clic en el ícono dorado <strong>FG Autos - Consignacion Virtual</strong> ubicado en el Escritorio o entra directo al enlace web.</p>
+        </div>
+        <div class="mini-card">
+          <strong>En tu celular (Android o iPhone)</strong>
+          <p>Abre el enlace en Chrome o Safari, toca el menú <strong>Compartir / ⋮</strong> y elige <strong>"Agregar a pantalla de inicio"</strong>. Quedará con el ícono dorado <strong>FG</strong> como una app.</p>
+        </div>
+      </div>
+
+      <h2><span class="sec-num">2</span> Qué hace cada sección de tu plataforma</h2>
+      <div class="card-grid">
+        <div class="mini-card">
+          <strong>1. Consignación Virtual (Inicio)</strong>
+          <p>Explica al dueño por qué le conviene consignar contigo: sigue usando su auto, paga 0% comisión, tiene Valor Asegurado por escrito y contrato de 60 días.</p>
+        </div>
+        <div class="mini-card">
+          <strong>2. Tasar y Consignar</strong>
+          <p>Sin pedir registro previo: el cliente elige <strong>Marca → Modelo → Versión</strong> (29 marcas, incluyendo 13 marcas chinas), año y km. El Agente calcula su Valor Asegurado y solo si acepta, sube sus fotos.</p>
+        </div>
+        <div class="mini-card">
+          <strong>3. Catálogo Virtual</strong>
+          <p>Vitrina de autos publicados con filtros por marca, modelo, versión, categoría y transmisión. Cada auto incluye <strong>simulador de crédito automotriz</strong> y botón para <strong>agendar visita</strong>.</p>
+        </div>
+        <div class="mini-card">
+          <strong>4. Portal Propietario</strong>
+          <p>Cada dueño ingresa su código (ej. <code>FG-2026-047</code>) para ver el avance en 6 etapas, su Valor Asegurado, vistas, interesados filtrados y próximas visitas.</p>
+        </div>
+        <div class="mini-card" style="grid-column: 1 / -1;">
+          <strong>5. Panel Gestión (Tu centro de control)</strong>
+          <p>Muestra tus indicadores clave (autos publicados, valor de cartera en CLP, solicitudes por evaluar y visitas), te permite revisar las fotos cargadas, cambiar estados (<code>Por Evaluar</code> → <code>Publicado</code> → <code>Reservado</code> → <code>Vendido</code>) y ajustar tus <strong>porcentajes de margen por tramo</strong>.</p>
+        </div>
+      </div>
+
+      <h2><span class="sec-num">3</span> Tu flujo de trabajo diario (de la tasación a la venta)</h2>
+      <ol class="steps-list">
+        <li><div><b>1. Comparte tu link:</b> difunde tu enlace en estados de WhatsApp, Instagram, Facebook y contactos. Quien quiera vender su auto entra y cotiza gratis en menos de 1 minuto.</div></li>
+        <li><div><b>2. Llega el cliente pre-tasado:</b> el dueño ve su Valor Asegurado estimado por el Agente Tasador. Si le interesa, te escribe por WhatsApp con el resumen armado (marca, modelo, versión, año, km y valor estimado) o envía su ficha con fotos.</div></li>
+        <li><div><b>3. Verificación rápida antes de firmar:</b> antes de entregar el Valor Asegurado por escrito, verifica el vehículo con el checklist de la sección 4 (sin prenda, sin multas graves, kilometraje real, estado mecánico/estético).</div></li>
+        <li><div><b>4. Firma de consignación (60 días):</b> acuerdas por escrito el <strong>Valor Asegurado líquido</strong> que recibirá el dueño (0% comisión) y publicas el vehículo al valor de mercado competitivo.</div></li>
+        <li><div><b>5. Filtro y visita en punto seguro:</b> atiendes las consultas de compradores, filtras curiosos y coordinas día y hora con el dueño en un punto seguro. Tú acompañas la revisión y prueba de manejo.</div></li>
+        <li><div><b>6. Cierre y transferencia:</b> concretada la compra (contado o crédito automotriz), gestionas la transferencia (notaría o transferencia digital) y el dueño recibe el 100% de su Valor Asegurado.</div></li>
+      </ol>
+
+      <h2><span class="sec-num">4</span> Checklist de validación antes de aceptar un auto</h2>
+      <ul class="checklist">
+        <li>Año 2017 en adelante (regla general)</li>
+        <li>Hasta 100.000 km reales comprobables</li>
+        <li>Libre de prenda o crédito vigente (CAV / Autofact)</li>
+        <li>Permiso de circulación y revisión técnica al día</li>
+        <li>Sin siniestros graves ni pérdida total (Autofact)</li>
+        <li>Padrón a nombre del vendedor + 2 copias de llaves</li>
+        <li>Historial de mantenciones verificable</li>
+        <li>Fotos nítidas: frente, costados, trasera, interior y odómetro</li>
+      </ul>
+
+      <h2><span class="sec-num">5</span> Cómo funcionan tus márgenes por tramo (Panel Gestión)</h2>
+      <p>En lugar de castigar al dueño como una concesionaria tradicional (20%–35%), tu plataforma aplica una <strong>escala justa según el valor de mercado del auto</strong>. Puedes modificar estos porcentajes en cualquier momento desde <strong>Panel Gestión → Configuración de Márgenes</strong>:</p>
+      <table>
+        <thead>
+          <tr>
+            <th>Tramo valor de mercado</th>
+            <th>Margen sugerido</th>
+            <th>Ganancia estimada FG Autos</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Hasta $10.000.000</strong></td>
+            <td>10% (mínimo $850.000)</td>
+            <td>$850.000 – $1.000.000</td>
+          </tr>
+          <tr>
+            <td><strong>$10.000.000 – $20.000.000</strong></td>
+            <td>8%</td>
+            <td>$1.000.000 – $1.600.000</td>
+          </tr>
+          <tr>
+            <td><strong>$20.000.000 – $35.000.000</strong></td>
+            <td>6,5%</td>
+            <td>$1.400.000 – $2.250.000</td>
+          </tr>
+          <tr>
+            <td><strong>Sobre $35.000.000</strong></td>
+            <td>5,5%</td>
+            <td>$2.000.000+</td>
+          </tr>
+        </tbody>
+      </table>
+      <p style="font-size:0.86rem; color:var(--text-muted);"><strong>Ingreso adicional clave:</strong> cuando el comprador financia el auto con crédito automotriz, la financiera paga una comisión comercial adicional (2% a 4% aprox.) sin descontarle un peso al propietario.</p>
+
+      <h2><span class="sec-num">6</span> Etapa actual (Piloto) vs. Etapa 2 (Nube en tiempo real)</h2>
+      <div class="callout">
+        <strong>Importante sobre cómo opera hoy (Etapa 1 — Piloto):</strong><br />
+        Actualmente la plataforma funciona en modo web ligero sin servidor de base de datos. Esto significa que:<br />
+        • <strong>Lo que SÍ llega directo a ti hoy:</strong> todos los botones de <strong>WhatsApp</strong> y teléfono llegan en vivo a tu número <strong>+56 9 9001 9572</strong> con los datos del auto ya escritos.<br />
+        • <strong>Qué pasa con las fotos y cambios en el Panel hoy:</strong> se guardan solo en el dispositivo de quien los sube (sirve ideal para pruebas y para captar clientes por WhatsApp, donde el dueño te manda sus fotos).<br /><br />
+        <strong>Al activar la Etapa 2 (Base de Datos gratuita en Supabase — toma ~10 minutos):</strong><br />
+        • Las fotos y fichas que suba cualquier dueño desde su celular llegan <strong>automáticamente a tu Panel de Gestión</strong>.<br />
+        • Tu Panel queda protegido con <strong>usuario y contraseña privados</strong>.<br />
+        • Cuando cambies un auto a <strong>"Publicado"</strong>, todos los compradores en Chile lo ven al instante en el Catálogo Virtual.
+      </div>
+
+      <h2><span class="sec-num">7</span> Mensajes rápidos listos para responder por WhatsApp</h2>
+
+      <div class="script-box">
+        <div class="script-title">A) Cuando te escribe un dueño que tasó su auto</div>
+        ¡Hola! Qué gusto saludarte, te habla Francisco de <strong>FG Autos</strong>. Recibí la pre-tasación de tu vehículo. Para confirmarte tu <strong>Valor Asegurado por escrito (0% comisión)</strong> mientras sigues usando tu auto, envíame por favor: <strong>1)</strong> Patente, <strong>2)</strong> 5 fotos rápidas (frente, costado, trasera, interior y tablero con km) y <strong>3)</strong> confírmame si está libre de prenda. Con eso te envío la propuesta formal hoy mismo.
+      </div>
+
+      <div class="script-box">
+        <div class="script-title">B) Cuando te escribe un comprador interesado en un auto del catálogo</div>
+        ¡Hola! Te habla Francisco de <strong>FG Autos</strong>. Sí, el vehículo está disponible en consignación virtual, revisado y con documentación al día. ¿Pensabas comprarlo al contado o evaluamos financiamiento automotriz? Indícame qué día y horario te acomoda para coordinar la visita y prueba de manejo en punto seguro.
+      </div>
+    </div>
+
+    <footer class="doc-footer">
+      <span>FG Autos — Manual Operativo para Francisco Javier González Catalán</span>
+      <span>WhatsApp Comercial: +56 9 9001 9572 • Consignación Virtual</span>
+    </footer>
+  </article>
+
+</body>
+</html>
