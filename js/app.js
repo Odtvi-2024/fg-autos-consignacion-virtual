@@ -1,14 +1,14 @@
 /* ==========================================================================
-   FG AUTOS — Controlador Interactivo + Agente Tasador Híbrido (Francisco González)
+   FG AUTOS — Controlador Interactivo + Supabase Cloud + Agente Tasador Híbrido
    ========================================================================== */
 
 (function () {
   'use strict';
 
   const STORAGE_KEYS = {
-    consignments: 'fg_autos_consignments_v4',
-    appointments: 'fg_autos_appointments_v4',
-    margins: 'fg_autos_margins_v1',
+    consignments: 'fg_autos_consignments_v5',
+    appointments: 'fg_autos_appointments_v5',
+    margins: 'fg_autos_margins_v2',
     geminiKey: 'fg_autos_gemini_key_v1'
   };
 
@@ -36,15 +36,20 @@
     { title: 'Venta y transferencia íntegra', desc: 'Gestión legal completa y transferencia del 100% de tu Valor Asegurado.' }
   ];
 
+  // Supabase Client
+  let supabaseClient = null;
+  let cloudConnected = false;
+  let currentUser = null;
+
   // App State
   let consignments = [];
   let appointments = [];
   let margins = { ...window.FG_DEFAULT_MARGINS };
   let geminiApiKey = '';
-  let activePortalCode = 'FG-2026-047';
+  let activePortalCode = '';
   let currentWizardStep = 1;
   let lastCreatedId = null;
-  let uploadedPhotos = []; // Array of dataURLs / URLs
+  let uploadedPhotos = [];
   let coverPhotoIndex = 0;
   let lastAgentReport = null;
 
@@ -123,11 +128,251 @@
       el.style.transform = 'translateY(8px)';
       el.style.transition = '0.25s ease';
       setTimeout(() => el.remove(), 260);
-    }, 3400);
+    }, 3500);
   }
 
-  // ---------- Storage ----------
-  function loadState() {
+  function generateCode(prefix) {
+    const now = new Date();
+    const rand = Math.floor(100 + Math.random() * 899);
+    const seq = String(now.getMinutes()).padStart(2, '0') + String(now.getSeconds()).padStart(2, '0');
+    return `${prefix}-${now.getFullYear()}-${seq.slice(-1)}${rand}`;
+  }
+
+  // ---------- DB Mapping (JS camelCase <-> Postgres snake_case) ----------
+  function dbToConsignment(row) {
+    const photosArr = Array.isArray(row.photos) ? row.photos : [];
+    return {
+      id: row.id,
+      brand: row.brand,
+      model: row.model,
+      version: row.version || '',
+      category: row.category || 'SUV',
+      year: Number(row.year),
+      km: Number(row.km),
+      transmission: row.transmission || 'Automática',
+      fuel: row.fuel || 'Bencina',
+      color: row.color || '',
+      maintenances: row.maintenances || 'Todas en la marca',
+      hasLien: Boolean(row.has_lien),
+      modality: row.modality || 'Consignación Virtual (A domicilio)',
+      guaranteedValue: Number(row.guaranteed_value || 0),
+      publicPrice: Number(row.public_price || 0),
+      marginPct: Number(row.margin_pct || 8),
+      agentInsight: row.agent_insight || '',
+      status: row.status || 'Por Evaluar',
+      stageIndex: Number(row.stage_index || 0),
+      ownerName: row.owner_name || '',
+      ownerPhone: row.owner_phone || '',
+      ownerEmail: row.owner_email || '',
+      commune: row.commune || '',
+      daysRemaining: Number(row.days_remaining ?? 60),
+      views: Number(row.views || 0),
+      filteredLeads: Number(row.filtered_leads || 0),
+      qualifiedBuyers: Number(row.qualified_buyers || 0),
+      nextVisit: row.next_visit || 'Pendiente coordinación',
+      image: row.image || photosArr[0] || '',
+      photos: photosArr.length ? photosArr : (row.image ? [row.image] : []),
+      createdAt: (row.created_at || '').slice(0, 10)
+    };
+  }
+
+  function consignmentToDb(c) {
+    return {
+      id: c.id,
+      brand: c.brand,
+      model: c.model,
+      version: c.version || '',
+      category: c.category || 'SUV',
+      year: Number(c.year),
+      km: Number(c.km),
+      transmission: c.transmission || 'Automática',
+      fuel: c.fuel || 'Bencina',
+      color: c.color || '',
+      maintenances: c.maintenances || 'Todas en la marca',
+      has_lien: Boolean(c.hasLien),
+      modality: c.modality || 'Consignación Virtual (A domicilio)',
+      guaranteed_value: Math.round(Number(c.guaranteedValue || 0)),
+      public_price: Math.round(Number(c.publicPrice || 0)),
+      margin_pct: Number(c.marginPct || 8),
+      agent_insight: c.agentInsight || '',
+      status: c.status || 'Por Evaluar',
+      stage_index: Number(c.stageIndex || 0),
+      owner_name: c.ownerName || '',
+      owner_phone: c.ownerPhone || '',
+      owner_email: c.ownerEmail || '',
+      commune: c.commune || '',
+      days_remaining: Number(c.daysRemaining ?? 60),
+      views: Number(c.views || 0),
+      filtered_leads: Number(c.filteredLeads || 0),
+      qualified_buyers: Number(c.qualifiedBuyers || 0),
+      next_visit: c.nextVisit || 'Pendiente coordinación',
+      image: c.image || (c.photos && c.photos[0]) || '',
+      photos: Array.isArray(c.photos) ? c.photos : []
+    };
+  }
+
+  function dbToAppointment(row) {
+    return {
+      id: row.id,
+      vehicleId: row.vehicle_id,
+      vehicleLabel: row.vehicle_label,
+      buyerName: row.buyer_name,
+      buyerPhone: row.buyer_phone,
+      date: row.visit_date,
+      time: row.visit_time,
+      financing: row.financing || 'Contado / Transferencia',
+      status: row.status || 'Por coordinar con dueño'
+    };
+  }
+
+  function appointmentToDb(a) {
+    return {
+      id: a.id,
+      vehicle_id: a.vehicleId,
+      vehicle_label: a.vehicleLabel,
+      buyer_name: a.buyerName,
+      buyer_phone: a.buyerPhone,
+      visit_date: a.date,
+      visit_time: a.time,
+      financing: a.financing || 'Contado / Transferencia',
+      status: a.status || 'Por coordinar con dueño'
+    };
+  }
+
+  // ---------- Supabase Initialization & Cloud Sync ----------
+  function initSupabaseClient() {
+    try {
+      if (window.supabase && window.FG_SUPABASE && window.FG_SUPABASE.url && window.FG_SUPABASE.anonKey) {
+        supabaseClient = window.supabase.createClient(window.FG_SUPABASE.url, window.FG_SUPABASE.anonKey);
+      }
+    } catch {
+      supabaseClient = null;
+    }
+  }
+
+  function dataUrlToBlob(dataUrl) {
+    const [meta, base64] = dataUrl.split(',');
+    const mimeMatch = meta.match(/:(.*?);/);
+    const mime = mimeMatch ? mimeMatch[1] : 'image/jpeg';
+    const binary = atob(base64);
+    const arr = new Uint8Array(binary.length);
+    for (let i = 0; i < binary.length; i++) arr[i] = binary.charCodeAt(i);
+    return new Blob([arr], { type: mime });
+  }
+
+  async function uploadPhotosToSupabase(vehicleId, photoList) {
+    if (!supabaseClient || !photoList.length) return photoList;
+    const bucket = window.FG_SUPABASE?.photoBucket || 'vehicle-photos';
+    const finalUrls = [];
+
+    for (let i = 0; i < photoList.length; i++) {
+      const item = photoList[i];
+      if (!item.startsWith('data:')) {
+        finalUrls.push(item);
+        continue;
+      }
+      try {
+        const blob = dataUrlToBlob(item);
+        const path = `consignments/${vehicleId}/photo-${i}-${Date.now()}.jpg`;
+        const { error } = await supabaseClient.storage.from(bucket).upload(path, blob, {
+          contentType: 'image/jpeg',
+          upsert: true
+        });
+        if (error) {
+          finalUrls.push(item); // Fallback if storage upload fails
+        } else {
+          const { data } = supabaseClient.storage.from(bucket).getPublicUrl(path);
+          finalUrls.push(data.publicUrl);
+        }
+      } catch {
+        finalUrls.push(item);
+      }
+    }
+    return finalUrls;
+  }
+
+  async function syncFromCloud(showFeedback) {
+    if (!supabaseClient) {
+      cloudConnected = false;
+      updateCloudStatusBadge();
+      return false;
+    }
+
+    try {
+      // 1. Settings / Margins
+      const { data: settingsRow } = await supabaseClient
+        .from('fg_settings')
+        .select('margins')
+        .eq('id', 'default')
+        .maybeSingle();
+
+      if (settingsRow && settingsRow.margins) {
+        margins = { ...window.FG_DEFAULT_MARGINS, ...settingsRow.margins };
+      }
+
+      // 2. Consignments
+      const { data: consRows, error: consErr } = await supabaseClient
+        .from('consignments')
+        .select('*')
+        .order('created_at', { ascending: false });
+
+      if (consErr) throw consErr;
+
+      consignments = (consRows || []).map(dbToConsignment);
+      cloudConnected = true;
+
+      // 3. Appointments (only readable when authenticated as admin)
+      if (currentUser) {
+        const { data: apptRows, error: apptErr } = await supabaseClient
+          .from('appointments')
+          .select('*')
+          .order('created_at', { ascending: false });
+        if (!apptErr) {
+          appointments = (apptRows || []).map(dbToAppointment);
+        }
+      }
+
+      if (!activePortalCode && consignments.length) {
+        activePortalCode = consignments[0].id;
+      }
+
+      saveLocalCache();
+      updateCloudStatusBadge();
+      refreshVisibleViews();
+      if (showFeedback) showToast('Datos sincronizados en tiempo real desde la nube.');
+      return true;
+    } catch {
+      cloudConnected = false;
+      updateCloudStatusBadge();
+      if (showFeedback) showToast('No se pudo conectar con la nube; usando caché local.');
+      return false;
+    }
+  }
+
+  function updateCloudStatusBadge() {
+    const pill = document.getElementById('cloud-status-pill');
+    if (!pill) return;
+    if (cloudConnected) {
+      pill.className = 'cloud-pill';
+      pill.textContent = '● Conectado en vivo (Supabase)';
+    } else {
+      pill.className = 'cloud-pill offline';
+      pill.textContent = '● Modo local (sin conexión nube)';
+    }
+  }
+
+  function refreshVisibleViews() {
+    updateNavCounts();
+    populateCatalogBrandAndModelFilters();
+    renderHomeFeatured();
+    const activeView = document.querySelector('.app-view.active')?.id;
+    if (activeView === 'view-catalogo') renderCatalog();
+    if (activeView === 'view-portal') renderPortal(activePortalCode);
+    if (activeView === 'view-admin') renderAdmin();
+  }
+
+  // ---------- Local Cache Fallback ----------
+  function loadLocalCache() {
     try {
       const savedC = localStorage.getItem(STORAGE_KEYS.consignments);
       const savedA = localStorage.getItem(STORAGE_KEYS.appointments);
@@ -137,6 +382,7 @@
       appointments = savedA ? JSON.parse(savedA) : structuredClone(window.FG_DEFAULT_APPOINTMENTS);
       margins = savedM ? { ...window.FG_DEFAULT_MARGINS, ...JSON.parse(savedM) } : { ...window.FG_DEFAULT_MARGINS };
       geminiApiKey = savedK || '';
+      if (consignments.length) activePortalCode = consignments[0].id;
     } catch {
       consignments = structuredClone(window.FG_DEFAULT_CONSIGNMENTS);
       appointments = structuredClone(window.FG_DEFAULT_APPOINTMENTS);
@@ -145,14 +391,14 @@
     }
   }
 
-  function saveState() {
+  function saveLocalCache() {
     try {
       localStorage.setItem(STORAGE_KEYS.consignments, JSON.stringify(consignments));
       localStorage.setItem(STORAGE_KEYS.appointments, JSON.stringify(appointments));
       localStorage.setItem(STORAGE_KEYS.margins, JSON.stringify(margins));
       localStorage.setItem(STORAGE_KEYS.geminiKey, geminiApiKey);
     } catch {
-      showToast('Aviso: almacenamiento local lleno. Reduce el tamaño o número de fotos.');
+      // Ignore quota errors
     }
     updateNavCounts();
   }
@@ -162,10 +408,10 @@
     const elCat = document.getElementById('nav-catalog-count');
     const elAdm = document.getElementById('nav-admin-count');
     if (elCat) elCat.textContent = publishedCount;
-    if (elAdm) elAdm.textContent = consignments.length;
+    if (elAdm) elAdm.textContent = currentUser ? consignments.length : '🔒';
   }
 
-  // ---------- Dynamic Brand & Model Selectors (Chinese + Traditional + Premium) ----------
+  // ---------- Dynamic Brand, Model & Version Selectors ----------
   function buildGroupedBrandOptions(includeAll, placeholderText) {
     const catalog = window.FG_VEHICLE_CATALOG || {};
     const groups = { China: [], Tradicional: [], Premium: [] };
@@ -196,8 +442,10 @@
   function populateCatalogBrandAndModelFilters() {
     const brandSel = document.getElementById('cat-brand');
     if (!brandSel) return;
+    const prevBrand = brandSel.value || 'all';
     brandSel.innerHTML = buildGroupedBrandOptions(true);
-    updateCatalogModelOptions('all');
+    brandSel.value = prevBrand;
+    updateCatalogModelOptions(brandSel.value);
   }
 
   function updateCatalogModelOptions(selectedBrand) {
@@ -351,7 +599,7 @@
     }
   }
 
-  // ---------- Hybrid Valuation Agent Engine (Real Market Data + AI Analysis) ----------
+  // ---------- Hybrid Valuation Agent Engine ----------
   function computeMarginForMarketPrice(marketPrice) {
     let pct;
     if (marketPrice <= margins.tier1Max) pct = Number(margins.tier1Pct);
@@ -371,21 +619,17 @@
     const brandData = window.FG_VEHICLE_CATALOG[val.brand];
     const modelObj = brandData?.models.find((m) => m.name === val.model);
     const versionObj = modelObj?.versions?.find((vv) => vv.name === val.version);
-    const ref2024 = modelObj ? modelObj.ref2024 : 15500000;
+    const ref2024 = modelObj ? modelObj.ref2024 : 14000000;
     const versionFactor = versionObj ? versionObj.factor : 1.0;
     const origin = brandData?.origin || 'Tradicional';
     const demand = brandData?.demand || 'Alta';
 
-    // Curva exponencial realista del mercado usado chileno por origen:
-    // Chinas (~11.5%/año), Premium (~10.5%/año), Tradicionales (~8.5%/año)
     const yearDiff = 2024 - Number(val.year || 2023);
     const annualRetention = origin === 'China' ? 0.885 : origin === 'Premium' ? 0.895 : 0.915;
     const yearFactor = yearDiff >= 0
       ? Math.max(0.36, Math.pow(annualRetention, yearDiff))
       : Math.min(1.16, 1 + Math.abs(yearDiff) * 0.075);
 
-    // Ajuste por kilometraje vs promedio esperado (~14.000 km/año)
-    // Bono por bajo km acotado a +3% (la antigüedad sigue pesando en el precio); castigo por exceso hasta -18%
     const ageYears = Math.max(1, 2026 - Number(val.year || 2023));
     const expectedKm = ageYears * 14000;
     const kmDelta = Number(val.km || 0) - expectedKm;
@@ -393,14 +637,12 @@
       ? Math.min(1.03, 1 + (Math.abs(kmDelta) / 100000) * 0.05)
       : Math.max(0.82, 1 - (kmDelta / 100000) * 0.16);
 
-    // Only apply extra transmission bump if version wasn't matched (matched versions already include transmission in factor)
     const transFactor = versionObj ? 1.0 : (val.transmission === 'Automática' ? 1.03 : 0.97);
     const maintFactor = val.maintenances === 'Todas en la marca' ? 1.015 : val.maintenances === 'Taller especializado' ? 1.0 : 0.96;
 
     const rawMarket = ref2024 * versionFactor * yearFactor * kmFactor * transFactor * maintFactor;
     const marketPrice = Math.max(4200000, Math.round(rawMarket / 100000) * 100000);
 
-    // Build 3 realistic Chilean comparable listings around marketPrice
     const baseKm = Math.max(5000, Number(val.km || 30000));
     const verLabel = val.version ? ` ${val.version}` : '';
     const comparables = [
@@ -467,11 +709,9 @@ Explica brevemente por qué este precio es competitivo frente a concesionarias t
       if (!res.ok) return report;
       const json = await res.json();
       const aiText = json?.candidates?.[0]?.content?.parts?.[0]?.text?.trim();
-      if (aiText) {
-        return { ...report, insight: aiText, aiPowered: true };
-      }
+      if (aiText) return { ...report, insight: aiText, aiPowered: true };
     } catch {
-      // Graceful fallback to hybrid local engine
+      // Fallback to hybrid local engine
     }
     return report;
   }
@@ -490,7 +730,7 @@ Explica brevemente por qué este precio es competitivo frente a concesionarias t
     await new Promise((r) => setTimeout(r, 380));
     logEl.innerHTML = `
       <div class="agent-log-item done">✓ 3 avisos comparables encontrados en mercado chileno (${escapeHtml(val.brand)} ${escapeHtml(val.model)})</div>
-      <div class="agent-log-item">⏳ Evaluando depreciación por año (${val.year}), kilometraje (${formatKm(val.km)}) y mantenciones...</div>
+      <div class="agent-log-item">⏳ Evaluando depreciación por año (${val.year}), versión (${escapeHtml(val.version)}), km (${formatKm(val.km)}) y mantenciones...</div>
     `;
 
     await new Promise((r) => setTimeout(r, 420));
@@ -504,7 +744,7 @@ Explica brevemente por qué este precio es competitivo frente a concesionarias t
     lastAgentReport = report;
 
     logEl.innerHTML = `
-      <div class="agent-log-item done">✓ Datos reales de referencia consultados (${escapeHtml(val.brand)} ${escapeHtml(val.model)} • ${escapeHtml(report.origin)})</div>
+      <div class="agent-log-item done">✓ Datos de referencia consultados (${escapeHtml(val.brand)} ${escapeHtml(val.model)} • ${escapeHtml(report.origin)})</div>
       <div class="agent-log-item done">✓ Margen escalonado aplicado (${report.marginPct}% según tramo configurado)</div>
       <div class="agent-log-item done">✓ ${report.aiPowered ? 'Informe generado en vivo por Agente IA Gemini' : 'Informe completado por Agente Híbrido FG Autos'}</div>
     `;
@@ -533,28 +773,28 @@ Explica brevemente por qué este precio es competitivo frente a concesionarias t
     document.getElementById('agent-insight-text').innerHTML = `<strong>🤖 Recomendación del Agente:</strong> ${escapeHtml(report.insight)}`;
 
     document.getElementById('step2-wa-btn').href = whatsappUrl(
-      `Hola Francisco / FG Autos! Tasé mi ${val.brand} ${val.model} ${val.year} (${formatKm(val.km)}) con el Agente Tasador y arrojó un Valor Asegurado estimado de ${formatCLP(report.guaranteedValue)}. Me gustaría consultarlo antes de subir fotos.`
+      `Hola FG Autos! Tasé mi ${val.brand} ${val.model} ${val.version} ${val.year} (${formatKm(val.km)}) con el Agente Tasador y arrojó un Valor Asegurado estimado de ${formatCLP(report.guaranteedValue)}. Me gustaría consultarlo antes de subir fotos.`
     );
 
     bodyEl.style.display = 'block';
     updateWizardSummary();
   }
 
-  // ---------- Photo Uploader (Client-side compression + Cover selection) ----------
+  // ---------- Photo Uploader ----------
   function compressImageFile(file) {
     return new Promise((resolve, reject) => {
       const reader = new FileReader();
       reader.onload = (ev) => {
         const img = new Image();
         img.onload = () => {
-          const maxW = 900;
+          const maxW = 1000;
           const scale = Math.min(1, maxW / img.width);
           const canvas = document.createElement('canvas');
           canvas.width = Math.round(img.width * scale);
           canvas.height = Math.round(img.height * scale);
           const ctx = canvas.getContext('2d');
           ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-          resolve(canvas.toDataURL('image/jpeg', 0.78));
+          resolve(canvas.toDataURL('image/jpeg', 0.8));
         };
         img.onerror = reject;
         img.src = ev.target.result;
@@ -691,6 +931,16 @@ Explica brevemente por qué este precio es competitivo frente a concesionarias t
     const grid = document.getElementById('home-featured-grid');
     if (!grid) return;
     const featured = consignments.filter((c) => c.status === 'Publicado').slice(0, 3);
+    if (!featured.length) {
+      grid.innerHTML = `
+        <div style="grid-column:1/-1; text-align:center; padding:36px 20px; background:#fff; border:1px solid var(--border-light); border-radius:var(--radius-lg);">
+          <h3 style="font-family:var(--font-display); margin-bottom:8px;">Próximamente nuevos vehículos verificados</h3>
+          <p style="color:var(--text-muted); margin-bottom:16px;">¿Quieres que tu auto sea uno de los primeros en nuestra vitrina virtual sin comisión?</p>
+          <button class="btn btn-gold btn-sm" data-view-target="consignar">Tasar y Consignar mi Auto</button>
+        </div>
+      `;
+      return;
+    }
     grid.innerHTML = featured.map(createVehicleCardHtml).join('');
   }
 
@@ -775,7 +1025,7 @@ Explica brevemente por qué este precio es competitivo frente a concesionarias t
     renderCatalog();
   }
 
-  // ---------- Modal: Vehicle Detail + Photo Gallery + Financing + Visit Scheduler ----------
+  // ---------- Modal: Vehicle Detail + Gallery + Financing + Visit Scheduler ----------
   function openVehicleModal(vehicleId) {
     const v = consignments.find((c) => c.id === vehicleId);
     if (!v) return;
@@ -851,7 +1101,7 @@ Explica brevemente por qué este precio es competitivo frente a concesionarias t
               <input type="text" id="vf-name" class="form-input" placeholder="Tu nombre completo *" required style="padding:10px 12px;" />
               <input type="tel" id="vf-phone" class="form-input" placeholder="Tu WhatsApp / Teléfono *" required style="padding:10px 12px;" />
               <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
-                <input type="date" id="vf-date" class="form-input" value="2026-12-27" required style="padding:10px 12px;" />
+                <input type="date" id="vf-date" class="form-input" value="2026-12-30" required style="padding:10px 12px;" />
                 <select id="vf-time" class="form-select" style="padding:10px 12px;">
                   <option value="10:30">10:30 hrs</option>
                   <option value="12:30">12:30 hrs</option>
@@ -864,7 +1114,7 @@ Explica brevemente por qué este precio es competitivo frente a concesionarias t
                 <option value="Contado / Transferencia">Pago al contado / transferencia</option>
                 <option value="Auto en parte de pago">Evalúo entregar auto en parte de pago</option>
               </select>
-              <button type="submit" class="btn btn-gold" style="width:100%; margin-top:4px;">Solicitar Hora de Visita</button>
+              <button type="submit" id="vf-submit-btn" class="btn btn-gold" style="width:100%; margin-top:4px;">Solicitar Hora de Visita</button>
               <a href="${whatsappUrl(`Hola FG Autos, me interesa agendar visita por el ${v.brand} ${v.model} ${v.year} (${v.id}) publicado a ${formatCLP(v.publicPrice)}.`)}" target="_blank" rel="noopener" class="btn btn-whatsapp btn-sm" style="width:100%;">Consultar por WhatsApp</a>
             </form>
           </div>
@@ -872,7 +1122,6 @@ Explica brevemente por qué este precio es competitivo frente a concesionarias t
       </div>
     `;
 
-    // Gallery thumbnail switching
     content.querySelectorAll('[data-modal-photo]').forEach((btn) => {
       btn.addEventListener('click', () => {
         const idx = Number(btn.dataset.modalPhoto);
@@ -895,7 +1144,7 @@ Explica brevemente por qué este precio es competitivo frente a concesionarias t
     document.getElementById('sim-months').addEventListener('change', updateSim);
     updateSim();
 
-    document.getElementById('visit-form').addEventListener('submit', (e) => {
+    document.getElementById('visit-form').addEventListener('submit', async (e) => {
       e.preventDefault();
       const buyerName = document.getElementById('vf-name').value.trim();
       const buyerPhone = document.getElementById('vf-phone').value.trim();
@@ -907,8 +1156,14 @@ Explica brevemente por qué este precio es competitivo frente a concesionarias t
         return;
       }
 
+      const submitBtn = document.getElementById('vf-submit-btn');
+      if (submitBtn) {
+        submitBtn.disabled = true;
+        submitBtn.textContent = 'Guardando solicitud...';
+      }
+
       const newVisit = {
-        id: 'VIS-' + (101 + appointments.length),
+        id: generateCode('VIS'),
         vehicleId: v.id,
         vehicleLabel: `${v.brand} ${v.model} ${v.year}`,
         buyerName,
@@ -918,10 +1173,21 @@ Explica brevemente por qué este precio es competitivo frente a concesionarias t
         financing,
         status: 'Por coordinar con dueño'
       };
+
+      if (supabaseClient) {
+        const { error } = await supabaseClient.from('appointments').insert(appointmentToDb(newVisit));
+        if (error) {
+          showToast('Error al guardar en la nube. Intenta por WhatsApp.');
+          if (submitBtn) {
+            submitBtn.disabled = false;
+            submitBtn.textContent = 'Solicitar Hora de Visita';
+          }
+          return;
+        }
+      }
+
       appointments.unshift(newVisit);
-      v.qualifiedBuyers = (v.qualifiedBuyers || 0) + 1;
-      v.nextVisit = `${date} • ${time} hrs (${buyerName})`;
-      saveState();
+      saveLocalCache();
       closeVehicleModal();
       showToast(`Visita ${newVisit.id} agendada correctamente. Nuestro equipo coordinará contigo.`);
     });
@@ -978,7 +1244,7 @@ Explica brevemente por qué este precio es competitivo frente a concesionarias t
       maintenances: document.getElementById('w-maint')?.value || 'Todas en la marca',
       hasLien: document.getElementById('w-lien')?.value === 'si',
       modality: modalityEl ? modalityEl.value : 'Consignación Virtual (A domicilio)',
-      evalDate: document.getElementById('w-eval-date')?.value || '2026-12-26',
+      evalDate: document.getElementById('w-eval-date')?.value || '2026-12-30',
       evalTime: document.getElementById('w-eval-time')?.value || '10:00 hrs'
     };
   }
@@ -989,31 +1255,19 @@ Explica brevemente por qué este precio es competitivo frente a concesionarias t
 
     populateWizardBrands();
 
-    const yearEl = document.getElementById('w-year');
-    const kmEl = document.getElementById('w-km');
-    const catEl = document.getElementById('w-category');
-    const transEl = document.getElementById('w-transmission');
-    const maintEl = document.getElementById('w-maint');
-    const lienEl = document.getElementById('w-lien');
-    const ownerNameEl = document.getElementById('w-owner-name');
-    const ownerPhoneEl = document.getElementById('w-owner-phone');
-    const ownerEmailEl = document.getElementById('w-owner-email');
-    const ownerCommuneEl = document.getElementById('w-owner-commune');
-    const notesEl = document.getElementById('w-notes');
+    const setVal = (id, v) => { const el = document.getElementById(id); if (el) el.value = v; };
+    setVal('w-year', '');
+    setVal('w-km', '');
+    setVal('w-category', 'SUV');
+    setVal('w-transmission', 'Automática');
+    setVal('w-maint', 'Todas en la marca');
+    setVal('w-lien', 'no');
+    setVal('w-owner-name', '');
+    setVal('w-owner-phone', '');
+    setVal('w-owner-email', '');
+    setVal('w-owner-commune', '');
+    setVal('w-notes', '');
 
-    if (yearEl) yearEl.value = '';
-    if (kmEl) kmEl.value = '';
-    if (catEl) catEl.value = 'SUV';
-    if (transEl) transEl.value = 'Automática';
-    if (maintEl) maintEl.value = 'Todas en la marca';
-    if (lienEl) lienEl.value = 'no';
-    if (ownerNameEl) ownerNameEl.value = '';
-    if (ownerPhoneEl) ownerPhoneEl.value = '';
-    if (ownerEmailEl) ownerEmailEl.value = '';
-    if (ownerCommuneEl) ownerCommuneEl.value = '';
-    if (notesEl) notesEl.value = '';
-
-    // Reset modality radio cards to first option
     const cards = document.querySelectorAll('#modality-cards .radio-card');
     cards.forEach((card, idx) => {
       card.classList.toggle('selected', idx === 0);
@@ -1112,29 +1366,13 @@ Explica brevemente por qué este precio es competitivo frente a concesionarias t
       });
     });
 
-    // Step transitions
     document.getElementById('btn-step1-next').addEventListener('click', () => {
       const val = getWizardValues();
-      if (!val.brand) {
-        showToast('Selecciona la marca de tu vehículo.');
-        return;
-      }
-      if (!val.model) {
-        showToast('Selecciona o escribe el modelo de tu vehículo.');
-        return;
-      }
-      if (!val.version) {
-        showToast('Selecciona o escribe la versión de tu vehículo.');
-        return;
-      }
-      if (!val.year || val.year < 2005 || val.year > 2026) {
-        showToast('Ingresa un año válido (ej. 2020).');
-        return;
-      }
-      if (val.km < 0) {
-        showToast('Ingresa el kilometraje de tu vehículo.');
-        return;
-      }
+      if (!val.brand) { showToast('Selecciona la marca de tu vehículo.'); return; }
+      if (!val.model) { showToast('Selecciona o escribe el modelo de tu vehículo.'); return; }
+      if (!val.version) { showToast('Selecciona o escribe la versión de tu vehículo.'); return; }
+      if (!val.year || val.year < 2005 || val.year > 2026) { showToast('Ingresa un año válido (ej. 2020).'); return; }
+      if (val.km < 0) { showToast('Ingresa el kilometraje de tu vehículo.'); return; }
       setWizardStep(2);
       runValuationAgentFlow();
     });
@@ -1147,14 +1385,13 @@ Explica brevemente por qué este precio es competitivo frente a concesionarias t
     document.getElementById('btn-step3-prev').addEventListener('click', () => setWizardStep(2));
     document.getElementById('btn-step3-next').addEventListener('click', () => {
       if (!uploadedPhotos.length) {
-        showToast('Sube al menos 1 foto (o usa "Cargar 3 fotos de ejemplo") para continuar.');
+        showToast('Sube al menos 1 foto (o usa "Cargar 3 fotos de prueba") para continuar.');
         return;
       }
       setWizardStep(4);
     });
     document.getElementById('btn-step4-prev').addEventListener('click', () => setWizardStep(3));
 
-    // Photo uploader bindings
     const fileInput = document.getElementById('photo-file-input');
     const dropzone = document.getElementById('photo-dropzone');
 
@@ -1173,10 +1410,7 @@ Explica brevemente por qué este precio es competitivo frente a concesionarias t
     });
 
     dropzone.addEventListener('click', () => fileInput.click());
-    dropzone.addEventListener('dragover', (e) => {
-      e.preventDefault();
-      dropzone.classList.add('dragover');
-    });
+    dropzone.addEventListener('dragover', (e) => { e.preventDefault(); dropzone.classList.add('dragover'); });
     dropzone.addEventListener('dragleave', () => dropzone.classList.remove('dragover'));
     dropzone.addEventListener('drop', (e) => {
       e.preventDefault();
@@ -1189,7 +1423,6 @@ Explica brevemente por qué este precio es competitivo frente a concesionarias t
       fileInput.value = '';
     });
 
-    // Cover / delete photo clicks (delegated)
     document.getElementById('photo-preview-grid').addEventListener('click', (e) => {
       const coverBtn = e.target.closest('[data-set-cover]');
       if (coverBtn) {
@@ -1207,8 +1440,8 @@ Explica brevemente por qué este precio es competitivo frente a concesionarias t
       }
     });
 
-    // Final Submit
-    document.getElementById('consign-form').addEventListener('submit', (e) => {
+    // Final Submit -> Upload photos to Supabase Storage + Insert Consignment
+    document.getElementById('consign-form').addEventListener('submit', async (e) => {
       e.preventDefault();
       const ownerName = document.getElementById('w-owner-name').value.trim();
       const ownerPhone = document.getElementById('w-owner-phone').value.trim();
@@ -1220,66 +1453,87 @@ Explica brevemente por qué este precio es competitivo frente a concesionarias t
         return;
       }
 
-      const val = getWizardValues();
-      const report = lastAgentReport || calculateHybridMarketValuation(val);
-      const nextNum = String(52 + consignments.length).padStart(3, '0');
-      const newId = `FG-2026-${nextNum}`;
-
-      // Place selected cover photo first
-      const orderedPhotos = [...uploadedPhotos];
-      if (orderedPhotos.length && coverPhotoIndex > 0 && coverPhotoIndex < orderedPhotos.length) {
-        const [cover] = orderedPhotos.splice(coverPhotoIndex, 1);
-        orderedPhotos.unshift(cover);
+      const submitBtn = e.target.querySelector('button[type="submit"]');
+      if (submitBtn) {
+        submitBtn.disabled = true;
+        submitBtn.textContent = 'Subiendo fotos y enviando ficha...';
       }
 
-      const finalPhotos = orderedPhotos.length ? orderedPhotos : [resolveVehiclePhoto({ category: val.category })];
+      try {
+        const val = getWizardValues();
+        const report = lastAgentReport || calculateHybridMarketValuation(val);
+        const newId = generateCode('FG');
 
-      const newRecord = {
-        id: newId,
-        brand: val.brand,
-        model: val.model,
-        version: val.version || 'Versión estándar',
-        category: val.category,
-        year: val.year,
-        km: val.km,
-        transmission: val.transmission,
-        fuel: val.fuel,
-        color: 'Según fotos cargadas',
-        maintenances: val.maintenances,
-        hasLien: val.hasLien,
-        modality: val.modality,
-        guaranteedValue: report.guaranteedValue,
-        publicPrice: report.marketPrice,
-        marginPct: report.marginPct,
-        agentInsight: report.insight,
-        status: 'Evaluación Agendada',
-        stageIndex: 1,
-        ownerName,
-        ownerPhone,
-        ownerEmail,
-        commune,
-        daysRemaining: 60,
-        views: 0,
-        filteredLeads: 0,
-        qualifiedBuyers: 0,
-        nextVisit: `Validación y contrato: ${val.evalDate} • ${val.evalTime}`,
-        image: finalPhotos[0],
-        photos: finalPhotos,
-        createdAt: new Date().toISOString().slice(0, 10)
-      };
+        const orderedPhotos = [...uploadedPhotos];
+        if (orderedPhotos.length && coverPhotoIndex > 0 && coverPhotoIndex < orderedPhotos.length) {
+          const [cover] = orderedPhotos.splice(coverPhotoIndex, 1);
+          orderedPhotos.unshift(cover);
+        }
 
-      consignments.unshift(newRecord);
-      saveState();
-      lastCreatedId = newId;
-      activePortalCode = newId;
+        const cloudPhotos = orderedPhotos.length
+          ? await uploadPhotosToSupabase(newId, orderedPhotos)
+          : [resolveVehiclePhoto({ category: val.category })];
 
-      document.getElementById('created-tracking-code').textContent = newId;
-      document.getElementById('created-wa-link').href = whatsappUrl(
-        `Hola Francisco / FG Autos! Acepté la tasación del Agente (${formatCLP(report.guaranteedValue)} líquidos) y subí ${finalPhotos.length} foto(s) para mi ${val.brand} ${val.model} ${val.year} (${newId}).`
-      );
+        const newRecord = {
+          id: newId,
+          brand: val.brand,
+          model: val.model,
+          version: val.version || 'Versión estándar',
+          category: val.category,
+          year: val.year,
+          km: val.km,
+          transmission: val.transmission,
+          fuel: val.fuel,
+          color: 'Según fotos cargadas',
+          maintenances: val.maintenances,
+          hasLien: val.hasLien,
+          modality: val.modality,
+          guaranteedValue: report.guaranteedValue,
+          publicPrice: report.marketPrice,
+          marginPct: report.marginPct,
+          agentInsight: report.insight,
+          status: 'Evaluación Agendada',
+          stageIndex: 1,
+          ownerName,
+          ownerPhone,
+          ownerEmail,
+          commune,
+          daysRemaining: 60,
+          views: 0,
+          filteredLeads: 0,
+          qualifiedBuyers: 0,
+          nextVisit: `Validación y contrato: ${val.evalDate} • ${val.evalTime}`,
+          image: cloudPhotos[0],
+          photos: cloudPhotos,
+          createdAt: new Date().toISOString().slice(0, 10)
+        };
 
-      setWizardStep(5);
-      showToast(`Ficha ${newId} creada con ${finalPhotos.length} foto(s) reales.`);
+        if (supabaseClient) {
+          const { error } = await supabaseClient.from('consignments').insert(consignmentToDb(newRecord));
+          if (error) {
+            showToast('No se pudo guardar en la nube. Revisa tu conexión.');
+            return;
+          }
+        }
+
+        consignments.unshift(newRecord);
+        saveLocalCache();
+        lastCreatedId = newId;
+        activePortalCode = newId;
+
+        document.getElementById('created-tracking-code').textContent = newId;
+        document.getElementById('created-wa-link').href = whatsappUrl(
+          `Hola FG Autos! Acepté la tasación del Agente (${formatCLP(report.guaranteedValue)} líquidos) y subí ${cloudPhotos.length} foto(s) para mi ${val.brand} ${val.model} ${val.version} ${val.year} (${newId}).`
+        );
+
+        setWizardStep(5);
+        showToast(`Ficha ${newId} guardada en la nube con ${cloudPhotos.length} foto(s).`);
+      } finally {
+        if (submitBtn) {
+          submitBtn.disabled = false;
+          submitBtn.textContent = 'Enviar Ficha y Fotos a FG Autos';
+        }
+      }
     });
 
     document.getElementById('btn-open-created-portal').addEventListener('click', () => {
@@ -1301,21 +1555,25 @@ Explica brevemente por qué este precio es competitivo frente a concesionarias t
     const resultContainer = document.getElementById('portal-result');
     const input = document.getElementById('portal-code-input');
 
-    if (input && code) input.value = code;
+    const effectiveCode = code || activePortalCode || (consignments[0]?.id || '');
+    if (input && effectiveCode) input.value = effectiveCode;
 
     if (chipsContainer) {
-      chipsContainer.innerHTML = '<span>Fichas recientes:</span>' + consignments.slice(0, 5).map((c) => `
-        <button class="code-chip ${c.id === code ? 'active' : ''}" data-portal-chip="${escapeHtml(c.id)}">
-          ${escapeHtml(c.id)} (${escapeHtml(c.brand)} ${escapeHtml(c.model)})
-        </button>
-      `).join('');
+      const publicRecent = consignments.filter((c) => c.status === 'Publicado' || c.id === lastCreatedId).slice(0, 5);
+      chipsContainer.innerHTML = publicRecent.length
+        ? '<span>Fichas recientes:</span>' + publicRecent.map((c) => `
+          <button class="code-chip ${c.id === effectiveCode ? 'active' : ''}" data-portal-chip="${escapeHtml(c.id)}">
+            ${escapeHtml(c.id)} (${escapeHtml(c.brand)} ${escapeHtml(c.model)})
+          </button>
+        `).join('')
+        : '<span>Ingresa el código de tu ficha (ej. FG-2026-XXXX) para ver tu seguimiento.</span>';
     }
 
-    const item = consignments.find((c) => c.id.toUpperCase() === (code || '').trim().toUpperCase());
+    const item = consignments.find((c) => c.id.toUpperCase() === (effectiveCode || '').trim().toUpperCase());
     if (!item) {
       resultContainer.innerHTML = `
         <div class="panel-card" style="text-align:center; padding:42px;">
-          <h3>No encontramos la ficha "${escapeHtml(code)}"</h3>
+          <h3>${effectiveCode ? `No encontramos la ficha "${escapeHtml(effectiveCode)}"` : 'Ingresa tu código de consignación'}</h3>
           <p style="color:var(--text-muted); margin-bottom:16px;">Verifica tu código o inicia una nueva solicitud en "Tasar y Consignar".</p>
           <button class="btn btn-gold btn-sm" data-view-target="consignar">Tasar y consignar mi auto</button>
         </div>
@@ -1344,7 +1602,7 @@ Explica brevemente por qué este precio es competitivo frente a concesionarias t
             <div>
               <span class="status-badge ${statusClass(item.status)}" style="margin-bottom:8px;">● ${escapeHtml(item.status)}</span>
               <h2 style="font-family:var(--font-display); font-size:1.5rem;">${escapeHtml(item.brand)} ${escapeHtml(item.model)} ${item.year}</h2>
-              <p style="color:var(--text-muted); font-size:0.88rem;">Código ${escapeHtml(item.id)} • ${escapeHtml(item.modality)} • Propietario: ${escapeHtml(item.ownerName)}</p>
+              <p style="color:var(--text-muted); font-size:0.88rem;">Código ${escapeHtml(item.id)} • ${escapeHtml(item.modality)}</p>
             </div>
             <div style="text-align:right;">
               <span style="font-size:0.75rem; color:var(--text-muted); text-transform:uppercase; font-weight:700;">Valor Asegurado Líquido</span>
@@ -1414,7 +1672,7 @@ Explica brevemente por qué este precio es competitivo frente a concesionarias t
     });
   }
 
-  // ---------- Render: Admin Panel (Francisco González) ----------
+  // ---------- Render: Admin Panel (Protected by Supabase Auth) ----------
   function statusClass(status) {
     switch (status) {
       case 'Por Evaluar': return 'status-pendiente';
@@ -1457,7 +1715,25 @@ Explica brevemente por qué este precio es competitivo frente a concesionarias t
   }
 
   function renderAdmin() {
+    const gate = document.getElementById('admin-login-gate');
+    const dash = document.getElementById('admin-dashboard-content');
+    const emailLabel = document.getElementById('admin-user-email');
+    const seedBtn = document.getElementById('btn-seed-cloud');
+
+    if (!currentUser && supabaseClient) {
+      if (gate) gate.style.display = 'block';
+      if (dash) dash.style.display = 'none';
+      return;
+    }
+
+    if (gate) gate.style.display = 'none';
+    if (dash) dash.style.display = 'block';
+    if (emailLabel) emailLabel.textContent = currentUser?.email || 'Modo local';
+    if (seedBtn) seedBtn.style.display = consignments.length === 0 ? 'inline-flex' : 'none';
+
+    updateCloudStatusBadge();
     syncMarginInputs();
+
     const kpisEl = document.getElementById('admin-kpis');
     const cTbody = document.getElementById('admin-consignments-tbody');
     const aTbody = document.getElementById('admin-appointments-tbody');
@@ -1471,7 +1747,7 @@ Explica brevemente por qué este precio es competitivo frente a concesionarias t
       <div class="admin-kpi">
         <span>Publicados en Vitrina Virtual</span>
         <strong>${published.length}</strong>
-        <small>Activos para agendamiento</small>
+        <small>Visibles en vivo en el catálogo</small>
       </div>
       <div class="admin-kpi">
         <span>Cartera Publicada (CLP)</span>
@@ -1490,63 +1766,87 @@ Explica brevemente por qué este precio es competitivo frente a concesionarias t
       </div>
     `;
 
-    cTbody.innerHTML = consignments.map((c) => {
-      const count = getVehiclePhotos(c).length;
-      return `
-      <tr>
-        <td><strong>${escapeHtml(c.id)}</strong><br/><span style="font-size:0.75rem; color:var(--text-muted);">${escapeHtml(c.createdAt)}</span></td>
-        <td>
-          <strong>${escapeHtml(c.brand)} ${escapeHtml(c.model)} ${c.year}</strong><br/>
-          <span style="font-size:0.78rem; color:var(--text-muted);">${formatKm(c.km)} • ${escapeHtml(c.transmission)}</span>
-        </td>
-        <td>
-          ${escapeHtml(c.ownerName)}<br/>
-          <span style="font-size:0.78rem; color:var(--text-muted);">${escapeHtml(c.ownerPhone)}</span>
-        </td>
-        <td>
-          <button class="btn btn-outline-dark btn-sm" data-open-vehicle="${escapeHtml(c.id)}" style="padding:5px 10px; font-size:0.74rem;">
-            📷 ${count} foto${count === 1 ? '' : 's'}
-          </button>
-        </td>
-        <td>
-          <strong>${formatCLP(c.guaranteedValue)}</strong><br/>
-          <span style="font-size:0.75rem; color:var(--text-muted);">Pub: ${formatCLP(c.publicPrice)}</span>
-        </td>
-        <td>
-          <select class="status-select" data-admin-status="${escapeHtml(c.id)}">
-            ${['Por Evaluar', 'Evaluación Agendada', 'Publicado', 'Reservado', 'Vendido'].map((st) => `
-              <option value="${st}" ${c.status === st ? 'selected' : ''}>${st}</option>
-            `).join('')}
-          </select>
-        </td>
-        <td>
-          <button class="btn btn-outline-dark btn-sm" data-admin-open-portal="${escapeHtml(c.id)}">Ver Portal</button>
-        </td>
-      </tr>
-    `;
-    }).join('');
+    if (!consignments.length) {
+      cTbody.innerHTML = `
+        <tr>
+          <td colspan="7" style="text-align:center; padding:32px; color:var(--text-muted);">
+            Tu base de datos en Supabase está lista y limpia. Haz clic en <strong>"+ Nueva Consignación"</strong> o en <strong>"Cargar autos de muestra"</strong> para comenzar.
+          </td>
+        </tr>
+      `;
+    } else {
+      cTbody.innerHTML = consignments.map((c) => {
+        const count = getVehiclePhotos(c).length;
+        return `
+        <tr>
+          <td><strong>${escapeHtml(c.id)}</strong><br/><span style="font-size:0.75rem; color:var(--text-muted);">${escapeHtml(c.createdAt)}</span></td>
+          <td>
+            <strong>${escapeHtml(c.brand)} ${escapeHtml(c.model)} ${c.year}</strong><br/>
+            <span style="font-size:0.78rem; color:var(--text-muted);">${escapeHtml(c.version || '')} • ${formatKm(c.km)}</span>
+          </td>
+          <td>
+            ${escapeHtml(c.ownerName)}<br/>
+            <span style="font-size:0.78rem; color:var(--text-muted);">${escapeHtml(c.ownerPhone)}</span>
+          </td>
+          <td>
+            <button class="btn btn-outline-dark btn-sm" data-open-vehicle="${escapeHtml(c.id)}" style="padding:5px 10px; font-size:0.74rem;">
+              📷 ${count} foto${count === 1 ? '' : 's'}
+            </button>
+          </td>
+          <td>
+            <strong>${formatCLP(c.guaranteedValue)}</strong><br/>
+            <span style="font-size:0.75rem; color:var(--text-muted);">Pub: ${formatCLP(c.publicPrice)}</span>
+          </td>
+          <td>
+            <select class="status-select" data-admin-status="${escapeHtml(c.id)}">
+              ${['Por Evaluar', 'Evaluación Agendada', 'Publicado', 'Reservado', 'Vendido'].map((st) => `
+                <option value="${st}" ${c.status === st ? 'selected' : ''}>${st}</option>
+              `).join('')}
+            </select>
+          </td>
+          <td>
+            <div class="admin-action-group">
+              <button class="btn btn-outline-dark btn-sm" data-admin-edit-price="${escapeHtml(c.id)}" title="Editar Valor Asegurado y Precio Publicación" style="padding:5px 9px;">✏️ Valor</button>
+              <button class="btn btn-outline-dark btn-sm" data-admin-open-portal="${escapeHtml(c.id)}" style="padding:5px 9px;">Portal</button>
+              <button class="btn btn-outline-dark btn-sm" data-admin-delete="${escapeHtml(c.id)}" title="Eliminar ficha" style="padding:5px 9px; color:#dc2626;">✕</button>
+            </div>
+          </td>
+        </tr>
+      `;
+      }).join('');
+    }
 
-    aTbody.innerHTML = appointments.map((a) => `
-      <tr>
-        <td><strong>${escapeHtml(a.id)}</strong></td>
-        <td>${escapeHtml(a.vehicleLabel)} <span style="color:var(--text-muted); font-size:0.78rem;">(${escapeHtml(a.vehicleId)})</span></td>
-        <td>${escapeHtml(a.buyerName)}<br/><span style="font-size:0.78rem; color:var(--text-muted);">${escapeHtml(a.buyerPhone)}</span></td>
-        <td><strong>${escapeHtml(a.date)}</strong> • ${escapeHtml(a.time)} hrs</td>
-        <td>${escapeHtml(a.financing)}</td>
-        <td>
-          <select class="status-select" data-visit-status="${escapeHtml(a.id)}">
-            ${['Por coordinar con dueño', 'Confirmada', 'Realizada', 'Cancelada'].map((st) => `
-              <option value="${st}" ${a.status === st ? 'selected' : ''}>${st}</option>
-            `).join('')}
-          </select>
-        </td>
-      </tr>
-    `).join('');
+    if (!appointments.length) {
+      aTbody.innerHTML = `
+        <tr>
+          <td colspan="6" style="text-align:center; padding:26px; color:var(--text-muted);">
+            Aún no hay visitas agendadas por compradores.
+          </td>
+        </tr>
+      `;
+    } else {
+      aTbody.innerHTML = appointments.map((a) => `
+        <tr>
+          <td><strong>${escapeHtml(a.id)}</strong></td>
+          <td>${escapeHtml(a.vehicleLabel)} <span style="color:var(--text-muted); font-size:0.78rem;">(${escapeHtml(a.vehicleId)})</span></td>
+          <td>${escapeHtml(a.buyerName)}<br/><span style="font-size:0.78rem; color:var(--text-muted);">${escapeHtml(a.buyerPhone)}</span></td>
+          <td><strong>${escapeHtml(a.date)}</strong> • ${escapeHtml(a.time)} hrs</td>
+          <td>${escapeHtml(a.financing)}</td>
+          <td>
+            <select class="status-select" data-visit-status="${escapeHtml(a.id)}">
+              ${['Por coordinar con dueño', 'Confirmada', 'Realizada', 'Cancelada'].map((st) => `
+                <option value="${st}" ${a.status === st ? 'selected' : ''}>${st}</option>
+              `).join('')}
+            </select>
+          </td>
+        </tr>
+      `).join('');
+    }
   }
 
   // ---------- Global Event Binding ----------
   function bindEvents() {
-    document.addEventListener('click', (e) => {
+    document.addEventListener('click', async (e) => {
       const navTarget = e.target.closest('[data-view-target]');
       if (navTarget) {
         e.preventDefault();
@@ -1573,54 +1873,226 @@ Explica brevemente por qué este precio es competitivo frente a concesionarias t
         switchView('portal');
         return;
       }
+
+      // Edit guaranteed value & public price directly from Admin Panel
+      const editPriceBtn = e.target.closest('[data-admin-edit-price]');
+      if (editPriceBtn) {
+        const id = editPriceBtn.dataset.adminEditPrice;
+        const item = consignments.find((c) => c.id === id);
+        if (!item) return;
+        const newGuarStr = prompt(`Nuevo Valor Asegurado líquido (CLP) para ${item.brand} ${item.model} (${id}):`, String(item.guaranteedValue));
+        if (newGuarStr === null) return;
+        const newGuar = Number(newGuarStr.replace(/\D/g, ''));
+        if (!newGuar || newGuar < 1000000) {
+          showToast('Ingresa un monto válido en pesos.');
+          return;
+        }
+        const newPubStr = prompt(`Nuevo Precio Publicación al comprador (CLP):`, String(item.publicPrice));
+        if (newPubStr === null) return;
+        const newPub = Number(newPubStr.replace(/\D/g, ''));
+        if (!newPub || newPub < newGuar) {
+          showToast('El precio de publicación debe ser mayor o igual al Valor Asegurado.');
+          return;
+        }
+
+        if (supabaseClient) {
+          const { error } = await supabaseClient
+            .from('consignments')
+            .update({ guaranteed_value: newGuar, public_price: newPub })
+            .eq('id', id);
+          if (error) {
+            showToast('Error al actualizar valores en la nube.');
+            return;
+          }
+        }
+        item.guaranteedValue = newGuar;
+        item.publicPrice = newPub;
+        saveLocalCache();
+        renderAdmin();
+        renderHomeFeatured();
+        showToast(`Valores de ${id} actualizados correctamente.`);
+        return;
+      }
+
+      // Delete consignment from Admin Panel
+      const deleteBtn = e.target.closest('[data-admin-delete]');
+      if (deleteBtn) {
+        const id = deleteBtn.dataset.adminDelete;
+        const item = consignments.find((c) => c.id === id);
+        if (!item) return;
+        if (!confirm(`¿Seguro que quieres eliminar la ficha ${id} (${item.brand} ${item.model})?`)) return;
+
+        if (supabaseClient) {
+          const { error } = await supabaseClient.from('consignments').delete().eq('id', id);
+          if (error) {
+            showToast('Error al eliminar en la nube.');
+            return;
+          }
+        }
+        consignments = consignments.filter((c) => c.id !== id);
+        saveLocalCache();
+        renderAdmin();
+        renderHomeFeatured();
+        showToast(`Ficha ${id} eliminada.`);
+      }
     });
 
-    document.addEventListener('change', (e) => {
+    // Status dropdown changes in Admin Panel
+    document.addEventListener('change', async (e) => {
       const statusSel = e.target.closest('[data-admin-status]');
       if (statusSel) {
         const id = statusSel.dataset.adminStatus;
         const nextStatus = statusSel.value;
         const item = consignments.find((c) => c.id === id);
-        if (item) {
-          item.status = nextStatus;
-          item.stageIndex = stageForStatus(nextStatus);
-          if (nextStatus === 'Publicado' && item.views === 0) {
-            item.views = 48;
-            item.filteredLeads = 4;
+        if (!item) return;
+
+        const nextStage = stageForStatus(nextStatus);
+        const nextViews = nextStatus === 'Publicado' && item.views === 0 ? 12 : item.views;
+
+        if (supabaseClient) {
+          const { error } = await supabaseClient
+            .from('consignments')
+            .update({ status: nextStatus, stage_index: nextStage, views: nextViews })
+            .eq('id', id);
+          if (error) {
+            showToast('Error al actualizar estado en Supabase.');
+            renderAdmin();
+            return;
           }
-          saveState();
-          renderAdmin();
-          renderHomeFeatured();
-          showToast(`${item.brand} ${item.model} (${id}) actualizado a "${nextStatus}".`);
         }
+
+        item.status = nextStatus;
+        item.stageIndex = nextStage;
+        item.views = nextViews;
+        saveLocalCache();
+        renderAdmin();
+        renderHomeFeatured();
+        showToast(`${item.brand} ${item.model} (${id}) actualizado a "${nextStatus}".`);
         return;
       }
 
       const visitSel = e.target.closest('[data-visit-status]');
       if (visitSel) {
         const id = visitSel.dataset.visitStatus;
+        const nextStatus = visitSel.value;
         const appt = appointments.find((a) => a.id === id);
-        if (appt) {
-          appt.status = visitSel.value;
-          saveState();
-          showToast(`Visita ${id} actualizada a "${appt.status}".`);
+        if (!appt) return;
+
+        if (supabaseClient) {
+          const { error } = await supabaseClient
+            .from('appointments')
+            .update({ status: nextStatus })
+            .eq('id', id);
+          if (error) {
+            showToast('Error al actualizar visita en Supabase.');
+            return;
+          }
         }
+        appt.status = nextStatus;
+        saveLocalCache();
+        showToast(`Visita ${id} actualizada a "${nextStatus}".`);
       }
     });
 
-    // Save margins & Gemini key from Admin Panel
+    // Admin Login Form
+    const loginForm = document.getElementById('admin-login-form');
+    if (loginForm) {
+      loginForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const email = document.getElementById('login-email').value.trim();
+        const password = document.getElementById('login-password').value;
+        const errBox = document.getElementById('login-error-box');
+        const btn = document.getElementById('btn-admin-login');
+
+        errBox.style.display = 'none';
+        btn.disabled = true;
+        btn.textContent = 'Verificando acceso...';
+
+        try {
+          if (!supabaseClient) throw new Error('Sin conexión a Supabase.');
+          const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password });
+          if (error) throw error;
+          currentUser = data.user;
+          document.getElementById('login-password').value = '';
+          await syncFromCloud(false);
+          renderAdmin();
+          showToast(`Bienvenido al Panel Gestión (${currentUser.email}).`);
+        } catch (err) {
+          errBox.textContent = err?.message === 'Invalid login credentials'
+            ? 'Correo o contraseña incorrectos. Verifica los datos creados en Supabase.'
+            : (err?.message || 'No se pudo iniciar sesión.');
+          errBox.style.display = 'block';
+        } finally {
+          btn.disabled = false;
+          btn.textContent = 'Entrar al Panel Gestión';
+        }
+      });
+    }
+
+    // Admin Logout
+    const logoutBtn = document.getElementById('btn-admin-logout');
+    if (logoutBtn) {
+      logoutBtn.addEventListener('click', async () => {
+        if (supabaseClient) await supabaseClient.auth.signOut();
+        currentUser = null;
+        appointments = [];
+        updateNavCounts();
+        renderAdmin();
+        showToast('Sesión cerrada correctamente.');
+      });
+    }
+
+    // Manual Cloud Refresh
+    const syncBtn = document.getElementById('btn-sync-cloud');
+    if (syncBtn) {
+      syncBtn.addEventListener('click', () => syncFromCloud(true));
+    }
+
+    // Seed sample vehicles to empty Supabase database
+    const seedBtn = document.getElementById('btn-seed-cloud');
+    if (seedBtn) {
+      seedBtn.addEventListener('click', async () => {
+        if (!supabaseClient || !currentUser) return;
+        seedBtn.disabled = true;
+        seedBtn.textContent = 'Cargando muestra...';
+        try {
+          const rows = window.FG_DEFAULT_CONSIGNMENTS.map(consignmentToDb);
+          const { error } = await supabaseClient.from('consignments').upsert(rows);
+          if (error) throw error;
+          await syncFromCloud(false);
+          showToast('Vehículos de muestra cargados en Supabase.');
+        } catch {
+          showToast('No se pudieron cargar los vehículos de muestra.');
+        } finally {
+          seedBtn.disabled = false;
+          seedBtn.textContent = 'Cargar autos de muestra';
+        }
+      });
+    }
+
+    // Save Margins to Supabase
     const saveMarginsBtn = document.getElementById('btn-save-margins');
     if (saveMarginsBtn) {
-      saveMarginsBtn.addEventListener('click', () => {
+      saveMarginsBtn.addEventListener('click', async () => {
         margins.tier1Pct = parseFloat(document.getElementById('m-tier1').value) || 10;
         margins.tier2Pct = parseFloat(document.getElementById('m-tier2').value) || 8;
         margins.tier3Pct = parseFloat(document.getElementById('m-tier3').value) || 6.5;
         margins.tier4Pct = parseFloat(document.getElementById('m-tier4').value) || 5.5;
         geminiApiKey = document.getElementById('m-gemini-key').value.trim();
-        saveState();
+
+        if (supabaseClient && currentUser) {
+          const { error } = await supabaseClient
+            .from('fg_settings')
+            .upsert({ id: 'default', margins, updated_at: new Date().toISOString() });
+          if (error) {
+            showToast('Error al guardar márgenes en Supabase.');
+            return;
+          }
+        }
+        saveLocalCache();
         syncMarginInputs();
         updateWizardSummary();
-        showToast('Configuración de márgenes y Agente Tasador guardada.');
+        showToast('Márgenes guardados en la nube para todos los usuarios.');
       });
     }
 
@@ -1675,20 +2147,6 @@ Explica brevemente por qué este precio es competitivo frente a concesionarias t
       });
     }
 
-    // Admin reset demo
-    const resetBtn = document.getElementById('btn-reset-demo');
-    if (resetBtn) {
-      resetBtn.addEventListener('click', () => {
-        Object.values(STORAGE_KEYS).forEach((k) => localStorage.removeItem(k));
-        loadState();
-        saveState();
-        renderAdmin();
-        renderHomeFeatured();
-        renderCatalog();
-        showToast('Datos iniciales y márgenes restaurados.');
-      });
-    }
-
     // Modal close
     document.getElementById('modal-close-btn').addEventListener('click', closeVehicleModal);
     document.getElementById('vehicle-modal').addEventListener('click', (e) => {
@@ -1700,8 +2158,9 @@ Explica brevemente por qué este precio es competitivo frente a concesionarias t
   }
 
   // ---------- Init ----------
-  function init() {
-    loadState();
+  async function init() {
+    loadLocalCache();
+    initSupabaseClient();
     updateNavCounts();
 
     const heroImg = document.getElementById('hero-img');
@@ -1724,6 +2183,21 @@ Explica brevemente por qué este precio es competitivo frente a concesionarias t
     renderFaqs();
     initWizard();
     bindEvents();
+
+    // Restore Supabase auth session if active and sync cloud data
+    if (supabaseClient) {
+      try {
+        const { data } = await supabaseClient.auth.getSession();
+        currentUser = data?.session?.user || null;
+        supabaseClient.auth.onAuthStateChange((_event, session) => {
+          currentUser = session?.user || null;
+          updateNavCounts();
+        });
+      } catch {
+        currentUser = null;
+      }
+      await syncFromCloud(false);
+    }
   }
 
   document.addEventListener('DOMContentLoaded', init);

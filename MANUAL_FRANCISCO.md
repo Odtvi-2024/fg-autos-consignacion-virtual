@@ -44,9 +44,11 @@
 
 ---
 
-## 5. Etapa 1 (Piloto hoy) vs. Etapa 2 (Nube en tiempo real con Supabase)
-- **Hoy (Etapa 1):** todos los botones de WhatsApp llegan directo a `+56 9 9001 9572`. Las fichas/fotos cargadas en el navegador se guardan localmente en el dispositivo que las ingresa (ideal para captar clientes por WhatsApp y mostrar cómo funciona la plataforma).
-- **Siguiente paso (Etapa 2 — Supabase gratis):** al conectar la base de datos en la nube, las fotos y fichas que suba cualquier dueño desde su celular aparecerán automáticamente en tu **Panel Gestión** (protegido con clave), y al pasar un auto a **Publicado** quedará visible al instante para todos los compradores.
+## 5. Operación en la Nube en Tiempo Real (Supabase Activo)
+- **Base de datos y fotos reales en la nube:** cuando un propietario acepta la tasación y sube las fotos de su vehículo desde su celular, la ficha y sus fotos se guardan en tiempo real y aparecen al instante en tu **Panel Gestión**.
+- **Login privado:** el **Panel Gestión** está protegido con correo y contraseña para que solo tú (o tu equipo autorizado) pueda ver teléfonos privados, editar el Valor Asegurado, aprobar/publicar autos y gestionar visitas.
+- **Publicación inmediata:** al cambiar el estado de un vehículo a **Publicado**, aparece al instante en el **Catálogo Virtual** para cualquier comprador.
+- **WhatsApp directo:** todos los accesos de WhatsApp llegan directo a `+56 9 9001 9572`.
 
 ---
 

@@ -779,7 +779,7 @@
     </section>
 
     <!-- =====================================================================
-         VIEW 5: PANEL DE GESTIÓN COMERCIAL — FG AUTOS
+         VIEW 5: PANEL DE GESTIÓN COMERCIAL — FG AUTOS (Protegido con Login)
          ===================================================================== -->
     <section id="view-admin" class="app-view">
       <div class="breadcrumb-strip">
@@ -790,102 +790,129 @@
 
       <section class="section">
         <div class="container">
-          <div class="admin-header-banner">
-            <div>
-              <div class="eyebrow-pill" style="margin-bottom:10px;">Administración FG Autos • Dirección Comercial</div>
-              <h2 style="font-family:var(--font-display); font-size:1.75rem; margin-bottom:4px;">Panel de Gestión — FG Autos</h2>
-              <p style="color:#c2c8d3; font-size:0.92rem;">Titular: Francisco Javier González Catalán • Administra solicitudes, aprueba Valores Asegurados, publica en catálogo y coordina visitas.</p>
-            </div>
-            <div style="display:flex; gap:10px; flex-wrap:wrap;">
-              <a href="manual-francisco.html" target="_blank" rel="noopener" class="btn btn-outline-light btn-sm">📘 Manual de Uso (PDF)</a>
-              <button class="btn btn-gold btn-sm" data-view-target="consignar">+ Nueva Consignación</button>
-              <button class="btn btn-outline-light btn-sm" id="btn-reset-demo">Restaurar datos iniciales</button>
-            </div>
+          <!-- Login Gate (Visible when signed out) -->
+          <div id="admin-login-gate" class="admin-login-wrap">
+            <div class="eyebrow-pill" style="margin-bottom:14px;">Acceso Privado • Administración</div>
+            <h2>Iniciar sesión en Panel Gestión</h2>
+            <p>Ingresa con tu correo y contraseña de administrador para gestionar consignaciones, aprobar fotos, editar valores y coordinar visitas.</p>
+            <form id="admin-login-form" style="display:grid; gap:14px;">
+              <div class="form-group">
+                <label class="form-label" for="login-email">Correo electrónico</label>
+                <input id="login-email" class="form-input" type="email" placeholder="tu@correo.cl" required autocomplete="username" />
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="login-password">Contraseña</label>
+                <input id="login-password" class="form-input" type="password" placeholder="••••••••" required autocomplete="current-password" />
+              </div>
+              <div id="login-error-box" style="display:none; font-size:0.84rem; color:#fca5a5; background:rgba(220,38,38,0.14); border:1px solid rgba(220,38,38,0.35); padding:10px 12px; border-radius:8px;"></div>
+              <button type="submit" id="btn-admin-login" class="btn btn-gold" style="width:100%; margin-top:4px;">Entrar al Panel Gestión</button>
+            </form>
           </div>
 
-          <div class="admin-kpi-grid" id="admin-kpis"></div>
-
-          <!-- Margin & Valuation Agent Configuration Card -->
-          <div class="panel-card" style="margin-bottom:24px; border-color:var(--border-warm);">
-            <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:12px; flex-wrap:wrap;">
+          <!-- Authenticated Dashboard Content -->
+          <div id="admin-dashboard-content" style="display:none;">
+            <div class="admin-header-banner">
               <div>
-                <div class="section-kicker" style="margin-bottom:4px;">Motor Híbrido (Datos de Mercado + Agente IA)</div>
-                <h3 style="margin-bottom:4px;">Configuración de Márgenes por Tramo y Agente Tasador</h3>
-                <p style="font-size:0.84rem; color:var(--text-muted);">Ajusta el margen según el valor del vehículo. El Agente Tasador aplica estos porcentajes al instante en el cotizador.</p>
+                <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:10px;">
+                  <div class="eyebrow-pill" style="margin-bottom:0;">Administración FG Autos • Dirección Comercial</div>
+                  <span class="cloud-pill" id="cloud-status-pill">● Conectado en vivo (Supabase)</span>
+                </div>
+                <h2 style="font-family:var(--font-display); font-size:1.75rem; margin-bottom:4px;">Panel de Gestión — FG Autos</h2>
+                <p style="color:#c2c8d3; font-size:0.92rem;">Titular: Francisco Javier González Catalán • Sesión activa: <strong id="admin-user-email" style="color:var(--gold-light);">—</strong></p>
               </div>
-              <button class="btn btn-gold btn-sm" id="btn-save-margins">Guardar configuración</button>
-            </div>
-            <div class="margin-config-grid">
-              <div class="margin-tier-card">
-                <label for="m-tier1">Hasta $10.000.000 (%)</label>
-                <input id="m-tier1" type="number" step="0.5" min="3" max="20" class="form-input" style="padding:8px 10px;" value="10" />
-                <small style="font-size:0.73rem; color:var(--text-muted); display:block; margin-top:4px;">Mínimo sugerido: $850.000</small>
-              </div>
-              <div class="margin-tier-card">
-                <label for="m-tier2">$10M – $20M (%)</label>
-                <input id="m-tier2" type="number" step="0.5" min="3" max="20" class="form-input" style="padding:8px 10px;" value="8" />
-                <small style="font-size:0.73rem; color:var(--text-muted); display:block; margin-top:4px;">Segmento masivo / Chinas</small>
-              </div>
-              <div class="margin-tier-card">
-                <label for="m-tier3">$20M – $35M (%)</label>
-                <input id="m-tier3" type="number" step="0.5" min="3" max="20" class="form-input" style="padding:8px 10px;" value="6.5" />
-                <small style="font-size:0.73rem; color:var(--text-muted); display:block; margin-top:4px;">SUV medianas / Ejecutivos</small>
-              </div>
-              <div class="margin-tier-card">
-                <label for="m-tier4">Sobre $35.000.000 (%)</label>
-                <input id="m-tier4" type="number" step="0.5" min="3" max="20" class="form-input" style="padding:8px 10px;" value="5.5" />
-                <small style="font-size:0.73rem; color:var(--text-muted); display:block; margin-top:4px;">Alta gama / Premium</small>
+              <div style="display:flex; gap:10px; flex-wrap:wrap;">
+                <a href="manual-francisco.html" target="_blank" rel="noopener" class="btn btn-outline-light btn-sm">📘 Manual (PDF)</a>
+                <button class="btn btn-outline-light btn-sm" id="btn-sync-cloud">🔄 Actualizar</button>
+                <button class="btn btn-gold btn-sm" data-view-target="consignar">+ Nueva Consignación</button>
+                <button class="btn btn-outline-light btn-sm" id="btn-seed-cloud" style="display:none;">Cargar autos de muestra</button>
+                <button class="btn btn-outline-light btn-sm" id="btn-admin-logout">Cerrar sesión</button>
               </div>
             </div>
-            <div style="margin-top:14px; padding-top:14px; border-top:1px solid var(--border-light); display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
-              <label for="m-gemini-key" style="font-family:var(--font-display); font-size:0.78rem; font-weight:700; white-space:nowrap;">API Key Gemini (opcional para análisis IA en vivo):</label>
-              <input id="m-gemini-key" type="password" class="form-input" style="max-width:340px; padding:8px 12px; font-size:0.84rem;" placeholder="Opcional — sin clave usa el Agente Híbrido local" />
-              <span id="agent-api-status" style="font-size:0.78rem; color:#15803d; font-weight:600;">● Modo Híbrido Local activo (sin costo)</span>
-            </div>
-          </div>
 
-          <div class="panel-card" style="margin-bottom:24px;">
-            <div style="display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; margin-bottom:16px;">
-              <div>
-                <h3 style="margin-bottom:2px;">Cartera de Consignaciones Virtuales y Solicitudes</h3>
-                <p style="font-size:0.84rem; color:var(--text-muted);">Cambia el estado a <strong>"Publicado"</strong> para que un vehículo aparezca al instante en el Catálogo Virtual.</p>
+            <div class="admin-kpi-grid" id="admin-kpis"></div>
+
+            <!-- Margin & Valuation Agent Configuration Card -->
+            <div class="panel-card" style="margin-bottom:24px; border-color:var(--border-warm);">
+              <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:12px; flex-wrap:wrap;">
+                <div>
+                  <div class="section-kicker" style="margin-bottom:4px;">Motor Híbrido (Datos de Mercado + Agente IA)</div>
+                  <h3 style="margin-bottom:4px;">Configuración de Márgenes por Tramo y Agente Tasador</h3>
+                  <p style="font-size:0.84rem; color:var(--text-muted);">Ajusta el margen según el valor del vehículo. Se guarda en la nube y aplica al instante para todos los usuarios.</p>
+                </div>
+                <button class="btn btn-gold btn-sm" id="btn-save-margins">Guardar configuración</button>
+              </div>
+              <div class="margin-config-grid">
+                <div class="margin-tier-card">
+                  <label for="m-tier1">Hasta $10.000.000 (%)</label>
+                  <input id="m-tier1" type="number" step="0.5" min="3" max="20" class="form-input" style="padding:8px 10px;" value="10" />
+                  <small style="font-size:0.73rem; color:var(--text-muted); display:block; margin-top:4px;">Mínimo sugerido: $850.000</small>
+                </div>
+                <div class="margin-tier-card">
+                  <label for="m-tier2">$10M – $20M (%)</label>
+                  <input id="m-tier2" type="number" step="0.5" min="3" max="20" class="form-input" style="padding:8px 10px;" value="8" />
+                  <small style="font-size:0.73rem; color:var(--text-muted); display:block; margin-top:4px;">Segmento masivo / Chinas</small>
+                </div>
+                <div class="margin-tier-card">
+                  <label for="m-tier3">$20M – $35M (%)</label>
+                  <input id="m-tier3" type="number" step="0.5" min="3" max="20" class="form-input" style="padding:8px 10px;" value="6.5" />
+                  <small style="font-size:0.73rem; color:var(--text-muted); display:block; margin-top:4px;">SUV medianas / Ejecutivos</small>
+                </div>
+                <div class="margin-tier-card">
+                  <label for="m-tier4">Sobre $35.000.000 (%)</label>
+                  <input id="m-tier4" type="number" step="0.5" min="3" max="20" class="form-input" style="padding:8px 10px;" value="5.5" />
+                  <small style="font-size:0.73rem; color:var(--text-muted); display:block; margin-top:4px;">Alta gama / Premium</small>
+                </div>
+              </div>
+              <div style="margin-top:14px; padding-top:14px; border-top:1px solid var(--border-light); display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
+                <label for="m-gemini-key" style="font-family:var(--font-display); font-size:0.78rem; font-weight:700; white-space:nowrap;">API Key Gemini (opcional para análisis IA en vivo):</label>
+                <input id="m-gemini-key" type="password" class="form-input" style="max-width:340px; padding:8px 12px; font-size:0.84rem;" placeholder="Opcional — sin clave usa el Agente Híbrido local" />
+                <span id="agent-api-status" style="font-size:0.78rem; color:#15803d; font-weight:600;">● Modo Híbrido Local activo (sin costo)</span>
               </div>
             </div>
-            <div class="admin-table-wrap">
-              <table class="admin-table">
-                <thead>
-                  <tr>
-                    <th>Código</th>
-                    <th>Vehículo</th>
-                    <th>Propietario</th>
-                    <th>Fotos</th>
-                    <th>Valor Asegurado</th>
-                    <th>Estado</th>
-                    <th>Acciones</th>
-                  </tr>
-                </thead>
-                <tbody id="admin-consignments-tbody"></tbody>
-              </table>
-            </div>
-          </div>
 
-          <div class="panel-card">
-            <h3 style="margin-bottom:4px;">Visitas y Pruebas de Manejo Agendadas</h3>
-            <p style="font-size:0.84rem; color:var(--text-muted); margin-bottom:16px;">Solicitudes de compradores interesados desde el Catálogo Virtual para coordinar cita en punto seguro.</p>
-            <div class="admin-table-wrap">
-              <table class="admin-table">
-                <thead>
-                  <tr>
-                    <th>ID Visita</th>
-                    <th>Vehículo</th>
-                    <th>Comprador</th>
-                    <th>Fecha / Hora</th>
-                    <th>Pago</th>
-                    <th>Estado</th>
-                  </tr>
-                </thead>
-                <tbody id="admin-appointments-tbody"></tbody>
-              </table>
+            <div class="panel-card" style="margin-bottom:24px;">
+              <div style="display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; margin-bottom:16px;">
+                <div>
+                  <h3 style="margin-bottom:2px;">Cartera de Consignaciones Virtuales y Solicitudes</h3>
+                  <p style="font-size:0.84rem; color:var(--text-muted);">Cambia el estado a <strong>"Publicado"</strong> para que un vehículo aparezca al instante en el Catálogo Virtual para todo Chile.</p>
+                </div>
+              </div>
+              <div class="admin-table-wrap">
+                <table class="admin-table">
+                  <thead>
+                    <tr>
+                      <th>Código</th>
+                      <th>Vehículo</th>
+                      <th>Propietario</th>
+                      <th>Fotos</th>
+                      <th>Valor Asegurado</th>
+                      <th>Estado</th>
+                      <th>Acciones</th>
+                    </tr>
+                  </thead>
+                  <tbody id="admin-consignments-tbody"></tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="panel-card">
+              <h3 style="margin-bottom:4px;">Visitas y Pruebas de Manejo Agendadas</h3>
+              <p style="font-size:0.84rem; color:var(--text-muted); margin-bottom:16px;">Solicitudes de compradores interesados desde el Catálogo Virtual para coordinar cita en punto seguro.</p>
+              <div class="admin-table-wrap">
+                <table class="admin-table">
+                  <thead>
+                    <tr>
+                      <th>ID Visita</th>
+                      <th>Vehículo</th>
+                      <th>Comprador</th>
+                      <th>Fecha / Hora</th>
+                      <th>Pago</th>
+                      <th>Estado</th>
+                    </tr>
+                  </thead>
+                  <tbody id="admin-appointments-tbody"></tbody>
+                </table>
+              </div>
             </div>
           </div>
         </div>
@@ -973,6 +1000,7 @@
     </div>
   </footer>
 
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="js/data.js"></script>
   <script src="js/app.js"></script>
 </body>

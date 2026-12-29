@@ -16,6 +16,13 @@ window.FG_CONFIG = {
   contractDays: 60
 };
 
+// Conexión Supabase (clave pública protegida por reglas RLS en servidor)
+window.FG_SUPABASE = {
+  url: 'https://zfyxgdozsopyvmryazrs.supabase.co',
+  anonKey: 'sb_publishable_5xuccJvsXd3NaUOHq9q1Tw_a0ngRUC8',
+  photoBucket: 'vehicle-photos'
+};
+
 // Márgenes por tramo configurables desde el Panel de Francisco
 window.FG_DEFAULT_MARGINS = {
   tier1Max: 10000000, tier1Pct: 10, tier1MinClp: 850000,
