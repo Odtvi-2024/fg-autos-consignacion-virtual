@@ -505,7 +505,7 @@ Explica brevemente por qué este precio es competitivo frente a concesionarias t
 
     logEl.innerHTML = `
       <div class="agent-log-item done">✓ Datos reales de referencia consultados (${escapeHtml(val.brand)} ${escapeHtml(val.model)} • ${escapeHtml(report.origin)})</div>
-      <div class="agent-log-item done">✓ Margen escalonado aplicado (${report.marginPct}% según tramo configurado por Francisco)</div>
+      <div class="agent-log-item done">✓ Margen escalonado aplicado (${report.marginPct}% según tramo configurado)</div>
       <div class="agent-log-item done">✓ ${report.aiPowered ? 'Informe generado en vivo por Agente IA Gemini' : 'Informe completado por Agente Híbrido FG Autos'}</div>
     `;
 
@@ -609,7 +609,7 @@ Explica brevemente por qué este precio es competitivo frente a concesionarias t
     }
 
     const qualityMsg = uploadedPhotos.length >= 3
-      ? `<strong>🤖 Agente de Fotos OK:</strong> Recibimos ${uploadedPhotos.length} fotos optimizadas y listas para revisión de Francisco. Excelente cobertura visual.`
+      ? `<strong>🤖 Agente de Fotos OK:</strong> Recibimos ${uploadedPhotos.length} fotos optimizadas y listas para revisión de nuestro equipo. Excelente cobertura visual.`
       : `<strong>🤖 Agente de Fotos:</strong> Tienes ${uploadedPhotos.length} foto(s). Te recomendamos subir al menos 3 (frente, costado e interior) para vender más rápido.`;
 
     checkBox.innerHTML = `<div class="alert-box ${uploadedPhotos.length >= 3 ? 'alert-success' : 'alert-warning'}" style="margin-top:14px;"><span>${uploadedPhotos.length >= 3 ? '✓' : '💡'}</span><div>${qualityMsg}</div></div>`;
@@ -748,7 +748,7 @@ Explica brevemente por qué este precio es competitivo frente a concesionarias t
       grid.innerHTML = `
         <div style="grid-column:1/-1; text-align:center; padding:48px 20px; background:#fff; border:1px solid var(--border-light); border-radius:var(--radius-lg);">
           <h3 style="font-family:var(--font-display); margin-bottom:8px;">No hay unidades publicadas con ese filtro</h3>
-          <p style="color:var(--text-muted); margin-bottom:16px;">Puedes limpiar los filtros, o consignar este modelo en "Tasar y Consignar" y publicarlo desde el Panel de Francisco.</p>
+          <p style="color:var(--text-muted); margin-bottom:16px;">Puedes limpiar los filtros o consignar este modelo en "Tasar y Consignar".</p>
           <div style="display:flex; justify-content:center; gap:10px; flex-wrap:wrap;">
             <button class="btn btn-gold btn-sm" id="empty-clear-btn">Mostrar todo el stock</button>
             <button class="btn btn-dark btn-sm" data-view-target="consignar">Tasar este modelo ahora</button>
@@ -923,7 +923,7 @@ Explica brevemente por qué este precio es competitivo frente a concesionarias t
       v.nextVisit = `${date} • ${time} hrs (${buyerName})`;
       saveState();
       closeVehicleModal();
-      showToast(`Visita ${newVisit.id} agendada. Ya aparece en el Panel de Francisco.`);
+      showToast(`Visita ${newVisit.id} agendada correctamente. Nuestro equipo coordinará contigo.`);
     });
 
     modal.classList.add('open');
@@ -1169,7 +1169,7 @@ Explica brevemente por qué este precio es competitivo frente a concesionarias t
       coverPhotoIndex = 0;
       renderPhotoPreviews();
       updateWizardSummary();
-      showToast('3 fotos de ejemplo cargadas para demostración.');
+      showToast('3 fotos de prueba cargadas.');
     });
 
     dropzone.addEventListener('click', () => fileInput.click());
@@ -1304,7 +1304,7 @@ Explica brevemente por qué este precio es competitivo frente a concesionarias t
     if (input && code) input.value = code;
 
     if (chipsContainer) {
-      chipsContainer.innerHTML = '<span>Fichas demo rápidas:</span>' + consignments.slice(0, 5).map((c) => `
+      chipsContainer.innerHTML = '<span>Fichas recientes:</span>' + consignments.slice(0, 5).map((c) => `
         <button class="code-chip ${c.id === code ? 'active' : ''}" data-portal-chip="${escapeHtml(c.id)}">
           ${escapeHtml(c.id)} (${escapeHtml(c.brand)} ${escapeHtml(c.model)})
         </button>
@@ -1316,8 +1316,8 @@ Explica brevemente por qué este precio es competitivo frente a concesionarias t
       resultContainer.innerHTML = `
         <div class="panel-card" style="text-align:center; padding:42px;">
           <h3>No encontramos la ficha "${escapeHtml(code)}"</h3>
-          <p style="color:var(--text-muted); margin-bottom:16px;">Selecciona una de las fichas demo de arriba o crea una nueva desde "Tasar y Consignar".</p>
-          <button class="btn btn-gold btn-sm" data-view-target="consignar">Crear solicitud de prueba</button>
+          <p style="color:var(--text-muted); margin-bottom:16px;">Verifica tu código o inicia una nueva solicitud en "Tasar y Consignar".</p>
+          <button class="btn btn-gold btn-sm" data-view-target="consignar">Tasar y consignar mi auto</button>
         </div>
       `;
       return;
@@ -1685,7 +1685,7 @@ Explica brevemente por qué este precio es competitivo frente a concesionarias t
         renderAdmin();
         renderHomeFeatured();
         renderCatalog();
-        showToast('Datos de demostración y márgenes restaurados.');
+        showToast('Datos iniciales y márgenes restaurados.');
       });
     }
 
